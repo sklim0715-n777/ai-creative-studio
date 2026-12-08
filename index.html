@@ -195,6 +195,39 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
 @keyframes anBreathe{0%,100%{transform:scale(1.02)}50%{transform:scale(1.09)}}
 @keyframes anHand{0%,100%{transform:scale(1.08) translate(0,0) rotate(0)}25%{transform:scale(1.09) translate(-.6%,.5%) rotate(-.25deg)}50%{transform:scale(1.08) translate(.5%,-.6%) rotate(.2deg)}75%{transform:scale(1.09) translate(-.3%,-.4%) rotate(-.15deg)}}
 @keyframes anShake{0%,100%{transform:scale(1.1) translate(0,0)}40%{transform:scale(1.11) translate(.8%,-.5%)}70%{transform:scale(1.1) translate(-.7%,.6%)}}
+/* ===== 全流程流水线 ===== */
+.flchain{font-size:12.5px;color:#8a8175;line-height:1.9;margin:0 0 12px}
+.flchain b{color:#4a4239;font-weight:600}
+.flbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.flprog{flex:1;height:6px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}
+.flprog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff8a3d,#ff5f6d);transition:width .3s}
+.flsteps{display:flex;flex-direction:column;gap:10px}
+.flstep{border:1px solid rgba(0,0,0,.08);border-radius:14px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.flstep.done{border-color:rgba(46,160,67,.45);box-shadow:0 0 0 2px rgba(46,160,67,.08) inset}
+.flhead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.flnum{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:#f1f0ee;color:#6b6257}
+.flstep.done .flnum{background:#2ea043;color:#fff}
+.flname{font-weight:650;font-size:14.5px}
+.fltag{font-size:11.5px;color:#8a8175;border:1px solid rgba(0,0,0,.1);border-radius:99px;padding:1px 8px}
+.flbody{border-top:1px dashed rgba(0,0,0,.08);padding:12px 14px 14px;display:none}
+.flstep.open .flbody{display:block}
+.flgoal{font-size:12.5px;color:#6b6257;margin-bottom:8px}
+.flbody pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.65;background:#faf9f7;border:1px solid rgba(0,0,0,.06);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.fltips{margin:0 0 10px;padding-left:18px;font-size:12.5px;color:#4a4239;line-height:1.75}
+.flact{display:flex;gap:8px;flex-wrap:wrap}
+.flchk{margin-left:auto}
+/* 窄屏：标签横向滚动、标题不折行 */
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;flex:0 0 auto}
+.head h2{white-space:nowrap}
+@media (max-width:820px){
+  .brand{font-size:13.5px}
+  .tabs button{padding:6px 9px;font-size:12.5px}
+  .head{flex-wrap:wrap;row-gap:6px}
+  .head .hint{white-space:normal}
+  .flstep .flname{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -205,6 +238,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
     <button data-tab="create" class="on">智能拆解</button>
     <button data-tab="bench">创作档案</button>
     <button data-tab="studio">成片工坊</button>
+    <button data-tab="flow">全流程</button>
     <button data-tab="settings">设置</button>
   </nav>
   <div class="spacer"></div>
@@ -427,6 +461,32 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
       </div>
     </div>
 
+  </div>
+</section>
+
+<!-- ============ 全流程 ============ -->
+<section id="view-flow" class="hidden">
+  <div class="panel">
+    <div class="head"><h2>全流程</h2><span class="hint">15 步 · 可勾选进度</span>
+      <div class="spacer"></div>
+      <div class="pillrow">
+        <button class="btn-s" id="flCopyAll">复制全流程清单</button>
+        <button class="btn-s" id="flReset">清空勾选</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="flchain"><b>生成</b> → 文字 → 解析 → 脚本 → 分镜 → 图片 → 动图 → 视频 → 配音 → 字幕 → 特效 → 转场 → 剪辑技巧 → 封面 → <b>结尾</b></div>
+      <div class="flbar">
+        <div class="flprog"><i id="flProgBar"></i></div>
+        <span class="hint" id="flProg">0 / 15</span>
+      </div>
+      <div class="field" style="margin-bottom:16px">
+        <label class="f">这条片子要做什么（写一句话，下面每一步都会把它带进去）</label>
+        <input id="flIdea" placeholder="例：一只叫忘忘的狗，午后在窗边等主人回家">
+        <div class="note" style="margin-top:8px">改这一句，15 步的提示词会全部跟着变；每一步都能单独复制，顺序就是我建议的施工顺序。</div>
+      </div>
+      <div id="flSteps" class="flsteps"></div>
+    </div>
   </div>
 </section>
 
@@ -725,11 +785,12 @@ document.querySelectorAll("nav.tabs button").forEach(function(b){
   b.addEventListener("click", function(){
     document.querySelectorAll("nav.tabs button").forEach(function(x){ x.classList.remove("on"); });
     b.classList.add("on");
-    ["create","bench","studio","settings"].forEach(function(v){
+    ["create","bench","studio","flow","settings"].forEach(function(v){
       $("view-"+v).classList.toggle("hidden", v!==b.dataset.tab);
     });
     if(b.dataset.tab==="bench") renderBench();
     if(b.dataset.tab==="studio"){ fillStudioSelects(); renderTplGrid(); syncStudioUI(); syncPreview(); }
+    if(b.dataset.tab==="flow") flRender();
     if(b.dataset.tab==="settings") fillSettings();
   });
 });
@@ -1575,6 +1636,154 @@ function bindStudio(){
   $("stSave").addEventListener("click",studioSaveWork);
 }
 
+/* ============================ 全流程 15 步 ============================ */
+var FL_KEY="acs.flow.v1";
+var FL={idea:"",done:{},open:0};
+
+function flCtx(){
+  var g=function(id,def){ var e=$(id); return e&&e.value?e.value.trim():def; };
+  return {
+    idea:($("flIdea")&&$("flIdea").value.trim())||"一只叫忘忘的狗，午后在窗边等主人回家",
+    title:g("f_title","未命名"),
+    style:g("f_style","真人短剧"),
+    ratio:g("f_ratio","9:16 竖屏"),
+    dur:g("f_duration","30 秒")
+  };
+}
+function flLoad(){ try{ var o=JSON.parse(localStorage.getItem(FL_KEY)||"{}"); if(o&&typeof o==="object"){ FL.idea=o.idea||""; FL.done=o.done||{}; FL.open=o.open||0; } }catch(e){} }
+function flSave(){ try{ localStorage.setItem(FL_KEY,JSON.stringify(FL)); }catch(e){} }
+
+var FLSTEPS=[
+ {n:1,k:"gen",name:"生成 · 选题与钩子",tag:"策划",goal:"先把「拍什么」定死：一个主题，三个标题，一个前 3 秒钩子。",
+  out:function(c){return "你是短视频策划。主题："+c.idea+"。风格："+c.style+"，时长："+c.dur+"，画幅："+c.ratio+"。\n请输出：\n1）3 个标题，每个 ≤14 字，必须带具体名词或数字，不要形容词堆砌；\n2）一句前 3 秒钩子（≤18 字，制造信息差或反常识）；\n3）目标人群一句话、情绪落点一个词；\n4）一句话说清这条片子「看完能得到什么」。"},
+  tips:["标题只留一个最锋利的，别留三个犹豫","钩子不要出现「今天带你看」这类开场白"]},
+
+ {n:2,k:"word",name:"文字 · 口播文案",tag:"文案",goal:"把钩子扩成能念出来的稿子，按秒数配字。",
+  out:function(c){return "把主题「"+c.idea+"」写成一版口播文案，总时长 "+c.dur+"。\n要求：每句 ≤18 字，一行一句，方便配字幕；开头第一句就是钩子；中间用「冲突/对比/具体数字」撑住；结尾留一句能被引用的话。\n输出格式：① 标题 ② 正文（一行一句）③ 建议语速与停顿位置。"},
+  tips:["写成能念的短句，不写书面语","每 2–3 句给一个信息点，别连着抒情"]},
+
+ {n:3,k:"parse",name:"解析 · 拆成 10 类",tag:"结构化",goal:"把一句话拆成能分别派活的 10 类，后面每一步都从这里取料。",
+  out:function(c){return "把「"+c.idea+"」（"+c.style+" / "+c.ratio+" / "+c.dur+"）拆成 10 类，用 JSON 返回：\nplot 剧情大纲、script 脚本台词、storyboard 分镜脚本、image 图片提示词、motion 动画设计、voice 配音文案、vfx 特效设计、lighting 光感氛围、typography 动态文字、editing 剪辑方案。\n每类 3–6 条，具体到能直接执行，不要空话。"},
+  tips:["原版工作台的 10 类就是这个结构，可直接粘回「智能拆解」的导入 JSON","图片提示词那类要能一行一条单独出图"]},
+
+ {n:4,k:"script",name:"脚本 · 分场脚本",tag:"结构",goal:"把文案排成场次，标清每场干什么、多久。",
+  out:function(c){return "把文案排成一张分场脚本表（"+c.dur+"）：列 = 场次 / 时间码 / 场景 / 画面动作 / 台词或字幕 / 音乐情绪。\n场景不超过 3 个，换场景的次数越少越省钱；每场给一个「必须拍到的画面」。"},
+  tips:["场景数控制在 3 个以内，实拍最好一个地点","每场标一个关键动作，剪辑时才知道切在哪"]},
+
+ {n:5,k:"board",name:"分镜 · 镜头表",tag:"结构",goal:"一场拆成镜头，按 2–3 秒一个镜头排。",
+  out:function(c){return "把分场脚本拆成镜头表：镜号 / 景别（远全中近特）/ 运镜（固定·推·拉·摇·跟）/ 时长秒 / 画面描述 / 字幕。\n每镜 2–3 秒，"+c.dur+" 大约 10–15 镜；每个镜头只讲一件事；前 3 镜必须是钩子画面。"},
+  tips:["镜头越短节奏越快，但别每镜都 1 秒，观众会累","每个镜头先想「切进来的第一帧是什么」"]},
+
+ {n:6,k:"img",name:"图片 · 关键帧提示词",tag:"出图",goal:"先出图再出片，比直接生成视频可控十倍。",
+  out:function(c){return "为镜头表里每个关键镜头写一条出图提示词（风格："+c.style+"，画幅："+c.ratio+"）。\n每条包含：主体与动作 + 环境与时间 + 光线方向与色温 + 镜头焦段（如 35mm 中景） + 质感（胶片颗粒/柔光/锐利）。\n负面词统一加：多余手指、文字水印、畸变、塑料感。\n每条一行，方便逐条出图。"},
+  tips:["同一条片子的图，光线方向和色温写死，不然拼起来不同一","人物一致性靠「同一段外貌描述」复制粘贴"]},
+
+ {n:7,k:"anim",name:"动图 · 图生动态",tag:"运镜",goal:"把静图变成会动的画面，靠运镜不靠重绘。",
+  out:function(c){return "给每张关键帧配一段图生视频运镜（图一→图二）：\n起幅景别 → 位移（速度+方向）→ 旋转或环绕 → 变速 → 落幅。\n例：中景缓推近，0.8 倍速向主体移动，轻微左环绕 5°，末段减速停下，落幅特写。\n全部用同一套速度词（缓/匀速/快推），保证几条片段能接上。"},
+  tips:["运镜只选一个主动作，推和摇叠一起就会糊","首尾帧用同一构图，剪辑时能无缝接"]},
+
+ {n:8,k:"video",name:"视频 · 片段生成与拍摄",tag:"出片",goal:"按镜头表拍或生成，一条一条来，别一次生成整片。",
+  out:function(c){return "按镜头表逐条产出视频片段（"+c.ratio+"，每段 2–5 秒）。统一约束：角色同一套服装与发型、同一色温、同一焦段倾向、同一运动速度。\n生成顺序：先出 3 条测试，确认风格一致后批量出剩余镜头。\n每条片段命名：镜号_景别_时长。"},
+  tips:["先跑 3 条试片，风格不对就改提示词，别批量浪费","片段宁短不长，长镜头留给剪辑拼接"]},
+
+ {n:9,k:"voice",name:"配音 · 音色与语气",tag:"声音",goal:"定音色、语速、情绪，逐句标停顿。",
+  out:function(c){return "给文案配旁白：音色（女声温柔/女声明亮/男声沉稳/少年元气/儿童女声/粤语/英文）、语速（0.85x/1.0x/1.15x）、情绪基调一个词。\n逐句标注：哪里停 0.3 秒、哪句加重音、哪句压低音量。\n总时长控制在 "+c.dur+" 内，超了就删句不加速。"},
+  tips:["删句比加速好听，1.15x 以上人声会假","句尾往下压，比每句上扬更稳"]},
+
+ {n:10,k:"sub",name:"字幕 · 断句与花字",tag:"文字",goal:"一行一句，一屏不超过 12 字。",
+  out:function(c){return "把旁白切成字幕屏：每屏 1 句，每行 ≤12 字，最多 2 行。\n标出需要「花字强调」的 3–5 个词（数字、价格、反差词），给每个词指定强调样式：放大 / 变色 / 抖动 / 描边。\n给出字幕样式与出场动态（淡入 / 上浮 / 弹跳 / 滑入 / 打字机）。"},
+  tips:["别整段糊在底部，一屏一句话才跟得上","花字只强调数字和反差词，全强调等于没强调"]},
+
+ {n:11,k:"vfx",name:"特效 · 光感氛围",tag:"质感",goal:"统一质感：一个光感 + 最多两个特效。",
+  out:function(c){return "定一套统一的画面质感：\n光感（暖阳 3200K / 冷调 5600K / 霓虹 / 烛光 / 黄昏 / 黑白）说明打光方向；\n特效从胶片颗粒、暗角、漏光、复古扫线里最多选 2 个，给出强度（轻/中）与混合方式；\n再给一条调色参数方向：对比、高光滚降、肤色保护。"},
+  tips:["特效是调料不是主菜，全开就是廉价滤镜感","同一账号保持同一套光感，观众才记得住你"]},
+
+ {n:12,k:"trans",name:"转场 · 怎么接",tag:"节奏",goal:"90% 用硬切，转场只在换时空时用。",
+  out:function(c){return "给镜头表标注每个接点的转场方式，优先级：\n1）硬切（默认，同场景内全部用）；\n2）动作衔接（上一个动作没做完就切）；\n3）同色/同构图转场（换场景）；\n4）声音先行（下一场的声音提前 0.5 秒进）；\n5）遮罩或运动转场（只在换时空、且前面都不顺时用）。\n输出一张「镜号→镜号 / 转场方式 / 理由」表。"},
+  tips:["花式转场越多越像模板片，硬切最专业","换场先试声音先行，比任何转场都自然"]},
+
+ {n:13,k:"edit",name:"百万播放的剪辑技巧",tag:"节奏",goal:"把片子剪到「不划走」：这是节奏层，不是滤镜层。",
+  out:function(c){return "按百万播放短视频的节奏规则重剪这条 "+c.dur+" 的片子：\n1）0–3 秒必须给钩子画面 + 钩子台词，不要片头；\n2）每 2–3 秒一个新信息点，删掉所有「过渡废话」；\n3）J-cut / L-cut：声音先入或画面先走，让接点不呆；\n4）跳切压缩时间（同一机位去掉中间段）；\n5）变速：进入高潮前 0.8x 拖一下，重点句 1.2x 提一下；\n6）卡点：鼓点落在切点上，全片不超过 3 次强卡点；\n7）留白：最关键的一句后面静 0.5 秒，让观众反应；\n8）重复强调：核心信息用「画面+字幕+口播」三遍不同形式复述；\n9）最后 1 秒不要收得太干净，给下一条留钩子。\n逐条给出应用位置（时间码）。"},
+  tips:["前 3 秒决定 80% 的完播率","每删一句都问：删了观众会看不懂吗？不会就删","卡点别全程卡，高潮卡一次最有力"]},
+
+ {n:14,k:"cover",name:"封面图 · 三个方案",tag:"封面",goal:"封面是第二个钩子，单独做，不要从视频里截。",
+  out:function(c){return "为这条片子出 3 个封面方案（3:4 竖版，安全区留出标题位置）：\n方案 A 人物特写 + 大字标题；方案 B 对比构图（前/后、穷/富、before/after）；方案 C 悬念局部（只露一半，制造好奇）。\n每个方案给：一句话画面描述 + 一条出图提示词 + 标题字（≤8 字，不超过两行）+ 字色与描边。\n主题："+c.idea},
+  tips:["封面字要大到手机上能看清，最多 8 个字","封面和视频第一帧不要一样，否则浪费一次机会"]},
+
+ {n:15,k:"end",name:"结尾 · 收口与引导",tag:"收口",goal:"结尾不是结束，是下一条的开始。",
+  out:function(c){return "给这条片子设计结尾（3–5 秒），从下面选一种并写出具体执行：\n1）Loop 循环：结尾画面/台词回到开头，无缝重播；\n2）反打：最后一句推翻前面的假设；\n3）CTA：一句具体动作指令（收藏/评论关键词/看下一条），不要「点赞关注」这种废话；\n4）片尾卡：3 秒品牌卡（logo + 一句 slogan + 账号名），配同一段固定音效。\n再给一句下一条的预告钩子。"},
+  tips:["CTA 给具体动作，比如「评论区打 1 我发模板」","要做系列就固定片尾卡，观众会认"]}
+];
+
+function flRender(){
+  var box=$("flSteps"); if(!box) return;
+  var c=flCtx();
+  box.innerHTML="";
+  FLSTEPS.forEach(function(s){
+    var d=document.createElement("div");
+    d.className="flstep"+(FL.done[s.k]?" done":"")+(FL.open===s.k?" open":"");
+    d.innerHTML='<div class="flhead" data-fl="'+s.k+'">'
+      +'<span class="flnum">'+s.n+'</span>'
+      +'<span class="flname">'+esc(s.name)+'</span>'
+      +'<span class="fltag">'+esc(s.tag)+'</span>'
+      +'</div>'
+      +'<div class="flbody">'
+      +'<div class="flgoal">'+esc(s.goal)+'</div>'
+      +'<pre>'+esc(s.out(c))+'</pre>'
+      +'<ul class="fltips">'+s.tips.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>'
+      +'<div class="flact">'
+      +'<button class="btn-s" data-flcopy="'+s.k+'">复制这一步</button>'
+      +'<button class="btn-s" data-fldone="'+s.k+'">'+(FL.done[s.k]?"✓ 已完成":"标为完成")+'</button>'
+      +'<button class="btn-s" data-flgo="'+s.k+'">去豆包做</button>'
+      +'</div></div>';
+    box.appendChild(d);
+  });
+  flProgress();
+}
+function flProgress(){
+  var total=FLSTEPS.length, n=0;
+  FLSTEPS.forEach(function(s){ if(FL.done[s.k]) n++; });
+  if($("flProg")) $("flProg").textContent=n+" / "+total;
+  if($("flProgBar")) $("flProgBar").style.width=(n/total*100)+"%";
+}
+function flStepKey(k){ for(var i=0;i<FLSTEPS.length;i++){ if(FLSTEPS[i].k===k) return FLSTEPS[i]; } return null; }
+function flAllText(){
+  var c=flCtx();
+  var out=["【全流程清单】"+(c.title||"未命名")+" ｜ "+c.style+" ｜ "+c.ratio+" ｜ "+c.dur,"主题："+c.idea,""];
+  FLSTEPS.forEach(function(s){
+    out.push(s.n+". "+s.name);
+    out.push(s.out(c));
+    if(s.tips.length) out.push("要点："+s.tips.join("；"));
+    out.push("");
+  });
+  return out.join("\n");
+}
+function bindFlow(){
+  flLoad();
+  if($("flIdea")){
+    $("flIdea").value=FL.idea;
+    $("flIdea").addEventListener("input",function(){ FL.idea=this.value; flSave(); flRender(); });
+  }
+  var box=$("flSteps");
+  if(!box) return;
+  box.addEventListener("click",function(e){
+    var head=e.target.closest("[data-fl]");
+    if(head){ var k=head.dataset.fl; FL.open=(FL.open===k?null:k); flSave(); flRender(); return; }
+    var cp=e.target.closest("[data-flcopy]");
+    if(cp){ var s1=flStepKey(cp.dataset.flcopy); if(s1){ copyText(s1.out(flCtx()),"第 "+s1.n+" 步已复制"); } return; }
+    var dn=e.target.closest("[data-fldone]");
+    if(dn){ var k2=dn.dataset.fldone; FL.done[k2]=!FL.done[k2]; flSave(); flRender(); return; }
+    var go=e.target.closest("[data-flgo]");
+    if(go){ var s2=flStepKey(go.dataset.flgo); if(!s2) return;
+      copyText(s2.out(flCtx()),"已复制，去豆包粘贴即可");
+      window.open("https://www.doubao.com/chat/","_blank");
+      return; }
+  });
+  if($("flCopyAll")) $("flCopyAll").addEventListener("click",function(){ copyText(flAllText(),"全流程清单已复制"); });
+  if($("flReset")) $("flReset").addEventListener("click",function(){ FL.done={}; FL.open=null; flSave(); flRender(); toast("已清空勾选","ok"); });
+  flRender();
+}
+
 /* ============================ 启动 ============================ */
 async function boot(){
   works=loadLocal();
@@ -1603,6 +1812,7 @@ async function boot(){
   renderBench();
   fillSettings();
   try{ bindStudio(); }catch(e){ console.warn("studio init",e); }
+  try{ bindFlow(); }catch(e){ console.warn("flow init",e); }
 }
 boot();
 
