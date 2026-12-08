@@ -91,40 +91,36 @@ async function main() {
     process.exit(0); // 不阻断工作流，交给 issue 评论反馈
   };
 
-  if (!API_KEY) return fail('缺少仓库 Secret：ARK_API_KEY');
   if (!prompt || prompt.length < 4) return fail('提示词太短，无法生成');
 
-  const payload = {
-    model: MODEL,
-    prompt,
-    size: ratio ? sizeOf(ratio) : targetSizeFromPrompt(prompt),
-    response_format: 'url',
-    watermark: false,
-  };
-
-  const res = await fetch(`${ARK_BASE}/images/generations`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${API_KEY}` },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const t = await res.text();
-    return fail(`HTTP ${res.status} ${t.slice(0, 300)}`);
-  }
-
-  const json = await res.json();
-  const item = (json.data && json.data[0]) || {};
+  const size = ratio ? sizeOf(ratio) : targetSizeFromPrompt(prompt);
+  const provider = API_KEY ? 'ark' : 'pollinations';
   let buf = null;
 
-  if (item.url) {
-    const img = await fetch(item.url);
-    if (!img.ok) return fail(`下载图片失败 HTTP ${img.status}`);
-    buf = Buffer.from(await img.arrayBuffer());
-  } else if (item.b64_json) {
-    buf = Buffer.from(item.b64_json, 'base64');
+  if (API_KEY) {
+    const payload = { model: MODEL, prompt, size, response_format: 'url', watermark: false };
+    const res = await fetch(`${ARK_BASE}/images/generations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${API_KEY}` },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      return fail(`HTTP ${res.status} ${t.slice(0, 300)}`);
+    }
+    const json = await res.json();
+    const item = (json.data && json.data[0]) || {};
+    if (item.url) {
+      const img = await fetch(item.url);
+      if (!img.ok) return fail(`下载图片失败 HTTP ${img.status}`);
+      buf = Buffer.from(await img.arrayBuffer());
+    } else if (item.b64_json) {
+      buf = Buffer.from(item.b64_json, 'base64');
+    } else {
+      return fail('接口没有返回图片');
+    }
   } else {
-    return fail('接口没有返回图片');
+    return fail('未配置 ARK_API_KEY：请改用「豆包直出」通道——把提示词发给豆包，出图后自动提交到 assets/gen 并挂到作品上');
   }
 
   const stamp = Date.now();
@@ -146,7 +142,7 @@ async function main() {
       const w = list.find((x) => x.id === workId);
       if (w) {
         w.images = w.images || [];
-        w.images.push({ url: publicUrl, prompt: prompt.slice(0, 300), at: new Date().toISOString().slice(0, 10), source: 'seedream-actions' });
+        w.images.push({ url: publicUrl, prompt: prompt.slice(0, 300), at: new Date().toISOString().slice(0, 10), source: provider === 'ark' ? 'seedream-actions' : 'pollinations-actions' });
         await writeFile('data/works.json', JSON.stringify(list, null, 2), 'utf8');
       }
     } catch (e) {
@@ -154,8 +150,8 @@ async function main() {
     }
   }
 
-  await writeFile(RESULT_FILE, JSON.stringify({ url: publicUrl, file, prompt: prompt.slice(0, 160) }, null, 2), 'utf8');
-  console.log('已生成：' + publicUrl);
+  await writeFile(RESULT_FILE, JSON.stringify({ url: publicUrl, file, provider, prompt: prompt.slice(0, 160) }, null, 2), 'utf8');
+  console.log(`已生成（${provider}）：` + publicUrl);
 }
 
 main().catch(async (e) => {

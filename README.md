@@ -16,7 +16,7 @@
 | 两个独立单文件 HTML，靠 URL 传参打通 | 一个 `index.html`，三个标签页 | URL 传 base64 的方案换成了同一份数据源，不再有跨页丢参数的坑 |
 | `createWorkBuddyCloud()` + `cloud.llm.chat.completions.create()` | `POST {base}/chat/completions`（OpenAI 兼容） | 只换传输层，`SYSTEM_PROMPT` 与 `response_format: json_object` 原样保留，换任何兼容模型都能跑 |
 | `window.__SMART_PAGE__.database`（5 个调用） | `data/works.json` + GitHub Contents API | 17 字段结构不变，仓库即数据库，多设备可同步 |
-| 「去豆包生图」= 复制提示词 + `window.open` 手动粘贴 | **真实出图**：Seedream 直连，或 Actions 队列，或导入回填 | 三条通道，见第三节 |
+| 「去豆包生图」= 复制提示词 + `window.open` 手动粘贴 | **真实出图**：豆包直出，或 Seedream 直连，或 Actions 队列，或导入回填 | 四条通道，见第三节 |
 | 无 API Key 就用不了 | 无 Key 走「复制提示词 → 豆包对话 → 粘回 JSON」 | 兜底通道，功能不中断 |
 
 `SYSTEM_PROMPT`（10 类拆分规则）、60 条灵感库、17 字段模型都是原样迁移的核心资产。
@@ -33,14 +33,17 @@ assets/gen/                 出图产物（由 Actions 提交）
 .github/ISSUE_TEMPLATE/gen-image.yml  出图请求表单（自动打 gen-image 标签）
 ```
 
-## 三、出图的三条通道
+## 三、出图的四条通道
 
-1. **直连 Seedream（默认）**：设置里填火山方舟 API Key，点「出图」直接返回图片并挂到作品上，状态自动从「构思中」推到「制作中」。
+0. **豆包直出（默认，不需要任何 Key）**：把作品的「图片提示词」发给豆包（本页右侧就是对话入口），豆包直接出图并提交到 `assets/gen/`，
+   同时把图片挂进作品的 `images[]`。这条通道不依赖浏览器、不依赖 Secret，也不受 CORS 限制——因为出图和入库都不在你的浏览器里发生。
+1. **直连 Seedream**：设置里填火山方舟 API Key，点「出图」直接返回图片并挂到作品上，状态自动从「构思中」推到「制作中」。
    模型默认 `doubao-seedream-3-0-t2i-250415`，画幅按作品的 9:16 / 16:9 / 1:1 自动换算成 `720x1280` / `1280x720` / `1024x1024`。
 2. **对话回填（无 Key）**：自动复制提示词并打开豆包生图页，生成后点「导入图片」，粘贴图片 URL 或选本地文件，压缩到 1280px 后存进档案。
 3. **Actions 批量（适合排队跑量）**：在仓库 New issue 里选「豆包出图请求」表单填提示词和画幅，或手动建一个带 `gen-image` 标签的 issue，
    标题写 `[9:16] 你的提示词`，正文 `work: <作品id>` 指定归档目标。
-   Action 调 Seedream 出图、提交到 `assets/gen/`、把可访问地址评论回 issue 并自动关闭。需要仓库 Secret `ARK_API_KEY`。
+   Action 调 Seedream 出图、提交到 `assets/gen/`、把可访问地址评论回 issue 并自动关闭。需要仓库 Secret `ARK_API_KEY`；
+   没配 Secret 时工作流不会假装成功，会明确回报「改用豆包直出通道」。
 
 ## 四、快速开始
 
