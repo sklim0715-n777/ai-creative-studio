@@ -8,18 +8,15 @@ permissions:
   contents: write
 
 jobs:
-  sync:
-    if: "contains(github.event.head_commit.message, '[sync3]')"
+  cleanup:
+    if: "contains(github.event.head_commit.message, '[cleanup3]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and write
+      - name: Delete temp workflow
         run: |
-          set -e
-          curl -fsSL -o .github/workflows/gen-image.yml "https://aka.doubaocdn.com/s/LMVTnWA10m"
-          head -30 .github/workflows/gen-image.yml
+          git rm -f .github/workflows/_sync3.yml || true
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add -A
-          git diff --cached --quiet || git commit -m "fix(gen): 首标题前缀也能触发出图"
-          git push
+          git commit -m "chore: 清理临时同步工作流" || true
+          git push || true

@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   generate:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'gen-image')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'gen-image') || startsWith(github.event.issue.title, '[生图]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
