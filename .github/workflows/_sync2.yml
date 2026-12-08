@@ -16,10 +16,12 @@ jobs:
       - name: Fetch and write
         run: |
           set -e
-          curl -sSL -o README.md "https://aka.doubaocdn.com/s/hfOuiuJyay"
-          curl -sSL -o scripts/gen-image.mjs "https://aka.doubaocdn.com/s/UIdCG6H41A"
-          curl -sSL -o .github/ISSUE_TEMPLATE/gen-image.yml "https://aka.doubaocdn.com/s/yVdwwSkCpF"
+          mkdir -p .github/ISSUE_TEMPLATE scripts data assets/gen
+          curl -fsSL -o README.md "https://aka.doubaocdn.com/s/hfOuiuJyay"
+          curl -fsSL -o scripts/gen-image.mjs "https://aka.doubaocdn.com/s/UIdCG6H41A"
+          curl -fsSL -o .github/ISSUE_TEMPLATE/gen-image.yml "https://aka.doubaocdn.com/s/yVdwwSkCpF"
           node --check scripts/gen-image.mjs
+          wc -c README.md scripts/gen-image.mjs .github/ISSUE_TEMPLATE/gen-image.yml
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A
