@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   seed:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'seed: 写入 index.html')
+    if: "github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'seed')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +27,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if git diff --cached --quiet; then
-            echo "无变化"
+            echo "no change"
           else
-            git commit -m "seed: 写入 index.html"
+            git commit -m "seed: write index.html"
             git push
           fi
