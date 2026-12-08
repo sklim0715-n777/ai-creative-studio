@@ -125,6 +125,76 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
 .hr{height:1px;background:var(--line);margin:18px 0}
 .hidden{display:none!important}
 .pillrow{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== 成片工坊 ===== */
+.tplgrid{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.tpl{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff;text-align:left;line-height:1.35;transition:.15s}
+.tpl:hover{border-color:#d5d3ce;transform:translateY(-1px)}
+.tpl.on{border-color:#f6c9a8;background:var(--acc-soft)}
+.tpl b{display:block;font-size:12.5px;font-weight:700;margin-bottom:2px}
+.tpl span{font-size:11px;color:var(--sub)}
+.stwrap{display:grid;gap:18px;grid-template-columns:270px 1fr}
+@media(max-width:900px){.stwrap{grid-template-columns:1fr}}
+.pvwrap{position:sticky;top:78px;align-self:start}
+.phone{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#111013;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;transform-origin:center}
+.pvctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pvctl button{padding:7px 12px;font-size:12.5px}
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx-grain{display:none;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.45'/></svg>");background-size:140px 140px;animation:grainMove .6s steps(3) infinite}
+@keyframes grainMove{0%{background-position:0 0}33%{background-position:-24px 12px}66%{background-position:16px -18px}100%{background-position:0 0}}
+.fx-vign{box-shadow:inset 0 0 90px 30px rgba(0,0,0,.55);display:none}
+.fx-leak{display:none;background:linear-gradient(118deg,rgba(255,158,88,.55),rgba(255,158,88,0) 42%,rgba(255,214,140,.22) 70%,rgba(255,158,88,0) 92%);mix-blend-mode:screen;animation:leakSway 9s ease-in-out infinite alternate}
+@keyframes leakSway{from{opacity:.65}to{opacity:1}}
+.fx-scan{display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,rgba(0,0,0,0) 2px 4px);opacity:.55;mix-blend-mode:multiply}
+.fx-light{display:none}
+.lt-warm{background:linear-gradient(180deg,rgba(255,196,120,.28),rgba(255,150,60,.16))}
+.lt-cool{background:linear-gradient(180deg,rgba(120,180,255,.26),rgba(60,90,160,.18))}
+.lt-neon{background:linear-gradient(160deg,rgba(255,60,150,.30),rgba(60,120,255,.28))}
+.lt-candle{background:radial-gradient(circle at 50% 70%,rgba(255,170,80,.36),rgba(0,0,0,0) 62%)}
+.lt-dusk{background:linear-gradient(180deg,rgba(255,120,80,.30),rgba(60,40,90,.30))}
+.lt-mono{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.30));filter:grayscale(1)}
+.sub-pv{position:absolute;left:7%;right:7%;bottom:13%;text-align:center;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);pointer-events:none;display:none}
+.sub-pv.on{display:block}
+.sb-soft{font-size:15px;font-weight:600;letter-spacing:.5px}
+.sb-bold{font-size:21px;font-weight:800;letter-spacing:1px}
+.sb-outline span{-webkit-text-stroke:1.2px #111;font-size:19px;font-weight:800;color:#fff;text-shadow:none}
+.sb-caption span{background:rgba(0,0,0,.42);padding:4px 10px;border-radius:8px;font-size:13.5px;display:inline-block}
+.sb-karaoke span{font-size:19px;font-weight:800;background:linear-gradient(90deg,#ffd166 0%,#ffd166 var(--kp,0%),rgba(255,255,255,.55) var(--kp,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sb-soft span,.sb-bold span{display:inline-block}
+.sa-fade span{animation:sFade 2.6s ease infinite}
+.sa-up span{animation:sUp 2.8s ease infinite}
+.sa-pop span{animation:sPop 2.4s cubic-bezier(.2,1.5,.35,1) infinite}
+.sa-slide span{animation:sSlide 2.8s ease infinite}
+.sa-type span{overflow:hidden;white-space:nowrap;display:inline-block;border-right:2px solid #fff;animation:sType 3.2s steps(16) infinite,blink .8s steps(1) infinite}
+@keyframes sFade{0%,100%{opacity:0}25%,75%{opacity:1}}
+@keyframes sUp{0%{opacity:0;transform:translateY(12px)}22%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes sPop{0%{opacity:0;transform:scale(.82)}30%{opacity:1;transform:scale(1.04)}45%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes sSlide{0%{opacity:0;transform:translateX(-14px)}25%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(10px)}}
+@keyframes sType{0%{width:0}70%,100%{width:100%}}
+@keyframes blink{50%{border-color:transparent}}
+.safe{position:absolute;inset:0;pointer-events:none;opacity:.35}
+.safe i{position:absolute;left:6%;right:6%;height:1px;background:#ffffff88}
+.safe i:first-child{top:8%}
+.safe i:last-child{bottom:12%}
+/* 图片变动画 */
+.an-static{animation:none}
+.an-push{animation:anPush 6s ease-in-out infinite alternate}
+.an-pull{animation:anPull 6s ease-in-out infinite alternate}
+.an-left{animation:anLeft 7s linear infinite alternate}
+.an-up{animation:anUp 7s linear infinite alternate}
+.an-orbit{animation:anOrbit 9s ease-in-out infinite alternate}
+.an-breathe{animation:anBreathe 5s ease-in-out infinite}
+.an-hand{animation:anHand 3.4s ease-in-out infinite}
+.an-shake{animation:anShake 2.6s ease-in-out infinite}
+@keyframes anPush{from{transform:scale(1)}to{transform:scale(1.16)}}
+@keyframes anPull{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes anLeft{from{transform:scale(1.12) translateX(-4%)}to{transform:scale(1.12) translateX(4%)}}
+@keyframes anUp{from{transform:scale(1.12) translateY(4%)}to{transform:scale(1.12) translateY(-4%)}}
+@keyframes anOrbit{0%{transform:scale(1.1) translate(-3%,1%) rotate(-.6deg)}100%{transform:scale(1.16) translate(3%,-2%) rotate(.8deg)}}
+@keyframes anBreathe{0%,100%{transform:scale(1.02)}50%{transform:scale(1.09)}}
+@keyframes anHand{0%,100%{transform:scale(1.08) translate(0,0) rotate(0)}25%{transform:scale(1.09) translate(-.6%,.5%) rotate(-.25deg)}50%{transform:scale(1.08) translate(.5%,-.6%) rotate(.2deg)}75%{transform:scale(1.09) translate(-.3%,-.4%) rotate(-.15deg)}}
+@keyframes anShake{0%,100%{transform:scale(1.1) translate(0,0)}40%{transform:scale(1.11) translate(.8%,-.5%)}70%{transform:scale(1.1) translate(-.7%,.6%)}}
 </style>
 </head>
 <body>
@@ -134,6 +204,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
   <nav class="tabs">
     <button data-tab="create" class="on">智能拆解</button>
     <button data-tab="bench">创作档案</button>
+    <button data-tab="studio">成片工坊</button>
     <button data-tab="settings">设置</button>
   </nav>
   <div class="spacer"></div>
@@ -241,6 +312,121 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
       </div>
       <div id="workList"></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ 成片工坊 ============ -->
+<section id="view-studio" class="hidden">
+  <div class="grid two" style="align-items:start">
+
+    <div class="panel">
+      <div class="head"><h2>影片模板</h2><span class="hint" id="tplCount">20 套</span></div>
+      <div class="body">
+        <div class="chips" id="tplCats" style="margin-bottom:12px"></div>
+        <div class="tplgrid" id="tplGrid"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>成片预览</h2><span class="hint" id="tplNow">先选一个模板</span></div>
+      <div class="body">
+        <div class="stwrap">
+
+          <div class="pvwrap">
+            <div class="phone" id="phone">
+              <img id="pvImg" alt="预览图">
+              <div class="fx fx-grain" id="fxGrain"></div>
+              <div class="fx fx-light" id="fxLight"></div>
+              <div class="fx fx-vign" id="fxVign"></div>
+              <div class="fx fx-leak" id="fxLeak"></div>
+              <div class="fx fx-scan" id="fxScan"></div>
+              <div class="sub-pv" id="subPv"><span>字幕预览</span></div>
+              <div class="safe"><i></i><i></i></div>
+            </div>
+            <div class="pvctl">
+              <button class="btn-p" id="pvPlay">▶ 播放</button>
+              <button class="btn-g" id="pvPick">从档案取图</button>
+              <button class="btn-s" id="pvReset">重置动画</button>
+            </div>
+            <input id="pvImgUrl" placeholder="或粘贴图片 URL" style="margin-top:8px">
+          </div>
+
+          <div class="stopt">
+            <div class="field">
+              <label class="f">图片变动画</label>
+              <select id="sAnim"></select>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label class="f">配音音色</label>
+                <select id="sVoice"></select>
+              </div>
+              <div class="field">
+                <label class="f">语速</label>
+                <select id="sRate">
+                  <option>0.85x 慢</option>
+                  <option selected>1.0x 正常</option>
+                  <option>1.15x 偏快</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label class="f">背景音乐</label>
+                <select id="sMusic"></select>
+              </div>
+              <div class="field">
+                <label class="f">BPM / 情绪</label>
+                <select id="sBpm">
+                  <option>慢 60-80</option>
+                  <option selected>中 90-110</option>
+                  <option>快 120-140</option>
+                  <option>无音乐（只留环境声）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="f">字幕文案</label>
+              <textarea id="sText" rows="3" placeholder="一行一句，回车换行"></textarea>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label class="f">字幕样式</label>
+                <select id="sSubStyle"></select>
+              </div>
+              <div class="field">
+                <label class="f">字幕动态</label>
+                <select id="sSubAnim"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="f">特效（可多选）</label>
+              <div class="chips" id="fxChips"></div>
+            </div>
+
+            <div class="field">
+              <label class="f">光感氛围</label>
+              <select id="sLight"></select>
+            </div>
+
+            <div class="hr"></div>
+            <div class="pillrow">
+              <button class="btn-p" id="stCopy">复制制作清单</button>
+              <button class="btn-g" id="stHandoff">交给豆包出片</button>
+              <button class="btn-g" id="stSave">存成作品</button>
+            </div>
+            <p class="note" style="margin-top:10px">预览只演示运镜、字幕动态、特效和光感，不会真的渲染视频和音频；「制作清单」是可以直接喂给剪映/Pr/ffmpeg 的参数，「交给豆包出片」会复制一段指令给对话里的豆包。</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -539,10 +725,11 @@ document.querySelectorAll("nav.tabs button").forEach(function(b){
   b.addEventListener("click", function(){
     document.querySelectorAll("nav.tabs button").forEach(function(x){ x.classList.remove("on"); });
     b.classList.add("on");
-    ["create","bench","settings"].forEach(function(v){
+    ["create","bench","studio","settings"].forEach(function(v){
       $("view-"+v).classList.toggle("hidden", v!==b.dataset.tab);
     });
     if(b.dataset.tab==="bench") renderBench();
+    if(b.dataset.tab==="studio"){ fillStudioSelects(); renderTplGrid(); syncStudioUI(); syncPreview(); }
     if(b.dataset.tab==="settings") fillSettings();
   });
 });
@@ -1095,6 +1282,299 @@ $("testGhBtn").addEventListener("click", async function(){
   }catch(e){ toast(e.message,"err"); }
 });
 
+/* ============================ 成片工坊 ============================ */
+var ANIMS={
+  "an-push":["缓推近","镜头几乎不动，1.16 倍缓慢推近，最稳的呼吸感"],
+  "an-pull":["缓拉远","从 1.18 倍退到原图，适合结尾留白"],
+  "an-left":["横移","1.12 倍下左右平移约 8% 画幅"],
+  "an-up":["竖移","1.12 倍下上下平移，适合竖屏人物"],
+  "an-orbit":["微环绕","轻微旋转 + 位移，模拟手持环绕"],
+  "an-breathe":["呼吸缩放","1.02↔1.09 慢速来回"],
+  "an-hand":["手持微晃","模拟手抖，适合 vlog 感"],
+  "an-shake":["渐强晃动","抖动逐步加大，适合悬疑/卡点"],
+  "an-static":["完全静止","不动，靠剪辑和字幕推进"]
+};
+var VOICES={
+  "女声温柔":"女声温柔·治愈向，气声多，句尾下沉",
+  "女声明亮":"女声明亮·带货向，节奏快，重音清楚",
+  "男声沉稳":"男声沉稳·知识/品牌向，中低音，语速均匀",
+  "少年元气":"少年元气·轻快，适合教程与穿搭",
+  "儿童女声":"儿童女声·绘本与亲子和动画",
+  "旁白中性":"旁白中性·纪录片口吻，情绪克制",
+  "粤语女声":"粤语女声·本地生活与探店",
+  "英文男声":"英文男声·海外市场与品牌片"
+};
+var MUSICS={
+  "钢琴单音":"钢琴单音 + 环境底噪",
+  "Lo-fi":"Lo-fi 鼓组 + 电钢，松弛",
+  "Funk 轻快":"Funk 贝斯 + 拍手，节奏感强",
+  "史诗氛围":"弦乐铺底 + 低频脉冲，宏大",
+  "电子卡点":"Synth + 鼓机，适合卡点混剪",
+  "民谣吉他":"木吉他扫弦，温暖真实",
+  "悬疑低频":"低频嗡鸣 + 稀疏打击，紧张",
+  "节日铃铛":"铃铛 + 轻快弦乐，节庆"
+};
+var SUBSTYLES={
+  "sb-soft":"底部细体（默认）",
+  "sb-bold":"居中大标题",
+  "sb-outline":"描边硬字幕",
+  "sb-caption":"黑底条字幕",
+  "sb-karaoke":"逐字高亮（卡拉OK）"
+};
+var SUBANIMS={
+  "sa-fade":"淡入淡出",
+  "sa-up":"上浮淡入",
+  "sa-pop":"弹跳出现",
+  "sa-slide":"左侧滑入",
+  "sa-type":"打字机"
+};
+var FXS={
+  "grain":["胶片颗粒","fx-grain"],
+  "vign":["暗角","fx-vign"],
+  "leak":["漏光","fx-leak"],
+  "scan":["复古扫线","fx-scan"]
+};
+var LIGHTS={
+  "lt-warm":"暖阳（3200K 侧逆光）",
+  "lt-cool":"冷调（5600K 阴天）",
+  "lt-neon":"霓虹（品红 + 蓝）",
+  "lt-candle":"烛光（低照度高光比）",
+  "lt-dusk":"黄昏（橘紫渐变）",
+  "lt-mono":"黑白（高对比）"
+};
+
+var TEMPLATES=[
+  {name:"剧情反转短剧",cat:"剧情",ratio:"9:16 竖屏",dur:"30 秒",style:"真人短剧",anim:"an-push",voice:"男声沉稳",music:"悬疑低频",bpm:"中 90-110",light:"lt-dusk",fx:["vign","grain"],sub:["sb-caption","sa-pop"],
+   text:"前3秒抛悬念\n中段给误导\n结尾一句反转",note:"钩子要在第 2 秒出现，反转前留 1 秒静默"},
+  {name:"情绪治愈日常",cat:"氛围",ratio:"9:16 竖屏",dur:"15 秒",style:"情绪治愈",anim:"an-breathe",voice:"女声温柔",music:"钢琴单音",bpm:"慢 60-80",light:"lt-warm",fx:["grain"],sub:["sb-soft","sa-fade"],
+   text:"有些下午\n什么都不用做",note:"不要字幕堆满，留白比信息重要"},
+  {name:"产品种草口播",cat:"带货",ratio:"9:16 竖屏",dur:"15 秒",style:"口播带货",anim:"an-push",voice:"女声明亮",music:"Funk 轻快",bpm:"中 90-110",light:"lt-warm",fx:[],sub:["sb-bold","sa-up"],
+   text:"痛点一句\n卖点一句\n价格/优惠一句",note:"卖点不超过 3 个，避免绝对化用词"},
+  {name:"探店 vlog",cat:"带货",ratio:"9:16 竖屏",dur:"30 秒",style:"城市宣传",anim:"an-hand",voice:"少年元气",music:"Lo-fi",bpm:"中 90-110",light:"lt-warm",fx:["grain","leak"],sub:["sb-caption","sa-type"],
+   text:"环境 3 秒\n招牌菜 8 秒\n价格与位置",note:"手持感＝真实感，别上稳定器太干净"},
+  {name:"城市夜景氛围",cat:"氛围",ratio:"16:9 横屏",dur:"15 秒",style:"城市宣传",anim:"an-left",voice:"旁白中性",music:"史诗氛围",bpm:"慢 60-80",light:"lt-neon",fx:["vign","leak"],sub:["sb-soft","sa-fade"],
+   text:"城市不睡\n我们也不睡",note:"横屏更适合夜景大景别"},
+  {name:"宠物日常",cat:"家庭",ratio:"9:16 竖屏",dur:"15 秒",style:"情绪治愈",anim:"an-breathe",voice:"女声温柔",music:"钢琴单音",bpm:"慢 60-80",light:"lt-warm",fx:["grain"],sub:["sb-soft","sa-up"],
+   text:"它的一天\n就是等你回家",note:"动物素材优先用真实拍摄，AI 仅补空镜"},
+  {name:"美食特写",cat:"氛围",ratio:"9:16 竖屏",dur:"15 秒",style:"口播带货",anim:"an-push",voice:"女声明亮",music:"Lo-fi",bpm:"中 90-110",light:"lt-candle",fx:["vign"],sub:["sb-bold","sa-pop"],
+   text:"热气\n油光\n第一口",note:"特写配慢推，声音做 ASMR 更抓人"},
+  {name:"知识科普口播",cat:"知识",ratio:"9:16 竖屏",dur:"60 秒",style:"动画科普",anim:"an-static",voice:"男声沉稳",music:"Lo-fi",bpm:"慢 60-80",light:"lt-cool",fx:[],sub:["sb-bold","sa-up"],
+   text:"结论先行\n三点论据\n一句收束",note:"信息密度高时画面要静止，靠字幕承载"},
+  {name:"人物专访",cat:"知识",ratio:"16:9 横屏",dur:"60 秒",style:"真人短剧",anim:"an-hand",voice:"旁白中性",music:"钢琴单音",bpm:"慢 60-80",light:"lt-cool",fx:["grain","vign"],sub:["sb-caption","sa-fade"],
+   text:"姓名 + 身份\n一句金句",note:"受访者中近景，留头顶空间"},
+  {name:"品牌 TVC",cat:"剧情",ratio:"16:9 横屏",dur:"30 秒",style:"情绪治愈",anim:"an-pull",voice:"男声沉稳",music:"史诗氛围",bpm:"慢 60-80",light:"lt-dusk",fx:["vign","leak"],sub:["sb-soft","sa-fade"],
+   text:"留白\n一句品牌语",note:"品牌片字幕极少，靠画面和音乐"},
+  {name:"音乐卡点混剪",cat:"音乐",ratio:"9:16 竖屏",dur:"30 秒",style:"口播带货",anim:"an-shake",voice:"少年元气",music:"电子卡点",bpm:"快 120-140",light:"lt-neon",fx:["leak","scan"],sub:["sb-bold","sa-pop"],
+   text:"（可只留节奏字）\n1 2 3 4",note:"每 8 拍切一次，音画同步是关键"},
+  {name:"旅行流水账",cat:"家庭",ratio:"9:16 竖屏",dur:"30 秒",style:"城市宣传",anim:"an-left",voice:"少年元气",music:"民谣吉他",bpm:"中 90-110",light:"lt-warm",fx:["leak"],sub:["sb-caption","sa-type"],
+   text:"Day1\nDay2\nDay3",note:"按时间轴剪，地点名用打字机字幕"},
+  {name:"儿童绘本动画",cat:"家庭",ratio:"9:16 竖屏",dur:"30 秒",style:"动画科普",anim:"an-breathe",voice:"儿童女声",music:"钢琴单音",bpm:"慢 60-80",light:"lt-warm",fx:[],sub:["sb-bold","sa-up"],
+   text:"每页一句，短句优先",note:"字要大、留白多，每屏不超过 12 字"},
+  {name:"恐怖悬疑氛围",cat:"剧情",ratio:"9:16 竖屏",dur:"30 秒",style:"真人短剧",anim:"an-shake",voice:"男声沉稳",music:"悬疑低频",bpm:"慢 60-80",light:"lt-candle",fx:["vign","grain","scan"],sub:["sb-outline","sa-slide"],
+   text:"别回头\n它就在你身后",note:"音效比画面更吓人，留白 1 秒再爆音"},
+  {name:"健身教程",cat:"知识",ratio:"9:16 竖屏",dur:"30 秒",style:"口播带货",anim:"an-static",voice:"男声沉稳",music:"Funk 轻快",bpm:"快 120-140",light:"lt-cool",fx:[],sub:["sb-bold","sa-pop"],
+   text:"动作 1 / 组数\n动作 2 / 组数",note:"完整展示动作，不要切成碎片"},
+  {name:"穿搭换装",cat:"带货",ratio:"9:16 竖屏",dur:"15 秒",style:"口播带货",anim:"an-push",voice:"女声明亮",music:"电子卡点",bpm:"快 120-140",light:"lt-cool",fx:["leak"],sub:["sb-bold","sa-pop"],
+   text:"LOOK 1\nLOOK 2\nLOOK 3",note:"卡点换装，每套不超过 3 秒"},
+  {name:"家居改造对比",cat:"带货",ratio:"9:16 竖屏",dur:"30 秒",style:"口播带货",anim:"an-pull",voice:"女声温柔",music:"Lo-fi",bpm:"中 90-110",light:"lt-warm",fx:[],sub:["sb-caption","sa-slide"],
+   text:"改造前\n（3 秒）\n改造后",note:"前后同机位同角度，对比才成立"},
+  {name:"汽车展示",cat:"氛围",ratio:"16:9 横屏",dur:"30 秒",style:"城市宣传",anim:"an-orbit",voice:"男声沉稳",music:"史诗氛围",bpm:"中 90-110",light:"lt-dusk",fx:["vign","leak"],sub:["sb-soft","sa-fade"],
+   text:"外观 / 内饰 / 细节",note:"环绕镜头＋低机位，突出体积感"},
+  {name:"活动预告海报动效",cat:"知识",ratio:"9:16 竖屏",dur:"15 秒",style:"动画科普",anim:"an-push",voice:"女声明亮",music:"节日铃铛",bpm:"中 90-110",light:"lt-neon",fx:["leak","scan"],sub:["sb-bold","sa-type"],
+   text:"时间 / 地点 / 一句话主题",note:"信息优先级：时间>地点>主题"},
+  {name:"节日祝福",cat:"家庭",ratio:"9:16 竖屏",dur:"10 秒",style:"情绪治愈",anim:"an-breathe",voice:"女声温柔",music:"节日铃铛",bpm:"中 90-110",light:"lt-warm",fx:["leak","grain"],sub:["sb-bold","sa-pop"],
+   text:"一句祝福\n一行署名",note:"短、暖、别硬广"}
+];
+
+var S={
+  tpl:-1,cat:"全部",anim:"an-push",voice:"女声温柔",rate:"1.0x 正常",
+  music:"钢琴单音",bpm:"中 90-110",text:"有些下午\n什么都不用做",
+  subStyle:"sb-soft",subAnim:"sa-fade",fx:{grain:true,vign:false,leak:false,scan:false},
+  light:"lt-warm",img:"https://sklim0715-n777.github.io/ai-creative-studio/assets/gen/wangwang-9x16.png"
+};
+
+function optHtml(obj){
+  var out="";
+  for(var k in obj){
+    var lab=Array.isArray(obj[k])?obj[k][0]:obj[k];
+    out+='<option value="'+esc(k)+'">'+esc(lab)+"</option>";
+  }
+  return out;
+}
+function fillStudioSelects(){
+  var a=$("sAnim"); if(a && !a.options.length) a.innerHTML=optHtml(ANIMS);
+  var v=$("sVoice"); if(v && !v.options.length) v.innerHTML=optHtml(VOICES);
+  var m=$("sMusic"); if(m && !m.options.length) m.innerHTML=optHtml(MUSICS);
+  var ss=$("sSubStyle"); if(ss && !ss.options.length) ss.innerHTML=optHtml(SUBSTYLES);
+  var sa=$("sSubAnim"); if(sa && !sa.options.length) sa.innerHTML=optHtml(SUBANIMS);
+  var l=$("sLight"); if(l && !l.options.length) l.innerHTML=optHtml(LIGHTS);
+  var fc=$("fxChips");
+  if(fc && !fc.children.length){
+    for(var k in FXS){ fc.innerHTML+='<button class="chip" data-fx="'+k+'">'+esc(FXS[k][0])+"</button>"; }
+  }
+}
+function renderTplCats(){
+  var box=$("tplCats"); if(!box) return;
+  var cats=["全部"],i;
+  for(i=0;i<TEMPLATES.length;i++){ if(cats.indexOf(TEMPLATES[i].cat)<0) cats.push(TEMPLATES[i].cat); }
+  box.innerHTML=cats.map(function(c){
+    return '<button class="chip'+(c===S.cat?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+"</button>";
+  }).join("");
+}
+function renderTplGrid(){
+  var box=$("tplGrid"); if(!box) return;
+  var list=TEMPLATES.map(function(t,i){ return {t:t,i:i}; }).filter(function(o){ return S.cat==="全部"||o.t.cat===S.cat; });
+  box.innerHTML=list.map(function(o){
+    var t=o.t;
+    return '<button class="tpl'+(S.tpl===o.i?" on":"")+'" data-tpl="'+o.i+'"><b>'+esc(t.name)+"</b><span>"
+      +esc(t.cat)+" · "+esc(t.dur)+" · "+esc(t.ratio.replace(" 竖屏","").replace(" 横屏",""))+"</span></button>";
+  }).join("");
+}
+function syncStudioUI(){
+  if($("sAnim")) $("sAnim").value=S.anim;
+  if($("sVoice")) $("sVoice").value=S.voice;
+  if($("sRate")) $("sRate").value=S.rate;
+  if($("sMusic")) $("sMusic").value=S.music;
+  if($("sBpm")) $("sBpm").value=S.bpm;
+  if($("sText")) $("sText").value=S.text;
+  if($("sSubStyle")) $("sSubStyle").value=S.subStyle;
+  if($("sSubAnim")) $("sSubAnim").value=S.subAnim;
+  if($("sLight")) $("sLight").value=S.light;
+  if($("pvImgUrl")) $("pvImgUrl").value=/^https?:/.test(S.img)?S.img:"";
+  var chips=document.querySelectorAll("#fxChips .chip");
+  chips.forEach(function(c){ c.classList.toggle("on", !!S.fx[c.dataset.fx]); });
+  if($("tplNow")) $("tplNow").textContent=S.tpl>=0?TEMPLATES[S.tpl].name:"先选一个模板";
+}
+function syncPreview(){
+  var img=$("pvImg"); if(!img) return;
+  if(S.img) img.src=S.img;
+  img.className="";
+  void img.offsetWidth;
+  img.className=S.anim;
+  var sub=$("subPv");
+  sub.className="sub-pv on "+S.subStyle+" "+S.subAnim;
+  sub.innerHTML="<span>"+esc(S.text.split("\n").filter(function(x){return x.trim();}).join("　"))+"</span>";
+  var g=$("fxGrain"),v=$("fxVign"),lk=$("fxLeak"),sc=$("fxScan"),lt=$("fxLight");
+  g.style.display=S.fx.grain?"block":"none";
+  v.style.display=S.fx.vign?"block":"none";
+  lk.style.display=S.fx.leak?"block":"none";
+  sc.style.display=S.fx.scan?"block":"none";
+  lt.style.display="block";
+  lt.className="fx fx-light "+S.light;
+}
+function applyTpl(i){
+  var t=TEMPLATES[i]; if(!t) return;
+  S.tpl=i; S.anim=t.anim; S.voice=t.voice; S.music=t.music; S.bpm=t.bpm; S.light=t.light;
+  S.subStyle=t.sub[0]; S.subAnim=t.sub[1]; S.text=t.text;
+  S.fx={grain:false,vign:false,leak:false,scan:false};
+  (t.fx||[]).forEach(function(k){ S.fx[k]=true; });
+  renderTplGrid(); syncStudioUI(); syncPreview();
+  if(t.note) toast(t.name+"："+t.note,"ok");
+}
+function studioManifest(){
+  var t=S.tpl>=0?TEMPLATES[S.tpl]:null;
+  return {
+    template:t?t.name:"自定义",
+    ratio:t?t.ratio:"9:16 竖屏",
+    duration:t?t.dur:"15 秒",
+    image:{url:S.img, motion:S.anim, motion_label:ANIMS[S.anim][0]},
+    subtitle:{text:S.text, style:S.subStyle, anim:S.subAnim},
+    voice:{timbre:S.voice, rate:S.rate},
+    music:{style:S.music, bpm:S.bpm},
+    effects:Object.keys(S.fx).filter(function(k){ return S.fx[k]; }).map(function(k){ return FXS[k][0]; }),
+    lighting:LIGHTS[S.light],
+    created_at:today()
+  };
+}
+function copyText(txt,okMsg){
+  var done=function(){ toast(okMsg||"已复制","ok"); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){ fallbackCopy(txt); done(); }); }
+  else { fallbackCopy(txt); done(); }
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+function studioHandoff(){
+  var m=studioManifest();
+  var txt="【成片需求】模板："+m.template+"｜画幅："+m.ratio+"｜时长："+m.duration
+    +"\n图片："+m.image.url
+    +"\n运镜："+m.image.motion_label
+    +"\n字幕："+m.subtitle.text.replace(/\n/g," / ")+"（样式 "+SUBSTYLES[m.subtitle.style]+"，动态 "+SUBANIMS[m.subtitle.anim]+"）"
+    +"\n配音："+m.voice.timbre+"，语速 "+m.voice.rate
+    +"\n音乐："+m.music.style+"（"+m.music.bpm+"）"
+    +"\n特效："+(m.effects.length?m.effects.join("、"):"无")
+    +"\n光感："+m.lighting
+    +"\n请按这个清单：1) 用图片生成视频 2) 配音 3) 生成背景音乐 4) 烧字幕 5) 输出 9:16 成片。";
+  copyText(txt,"已复制，粘到对话里发给豆包即可");
+}
+function studioSaveWork(){
+  var m=studioManifest();
+  var w={
+    id:uid(), name:(m.template==="自定义"?"未命名成片":m.template)+" · "+today(),
+    requirement:"模板： "+m.template+"｜"+m.ratio+"｜"+m.duration,
+    style:TEMPLATES[S.tpl]?TEMPLATES[S.tpl].style:"情绪治愈",
+    ratio:m.ratio, duration:m.duration, status:"制作中", createdAt:today(),
+    plot:"", script:"", storyboard:"",
+    image:m.image.url,
+    motion:m.image.motion_label,
+    voice:m.voice.timbre+" ／ "+m.voice.rate,
+    vfx:m.effects.join("、"),
+    lighting:m.lighting,
+    typography:SUBSTYLES[m.subtitle.style]+" ／ "+SUBANIMS[m.subtitle.anim],
+    editing:"背景音乐："+m.music.style+"（"+m.music.bpm+"）\n字幕文案：\n"+m.subtitle.text,
+    images:/^https?:/.test(S.img)?[{url:S.img,prompt:"",at:today(),source:"studio"}]:[]
+  };
+  works.unshift(w); saveLocal(); renderBench();
+  toast("已存成作品，去「创作档案」能看到","ok");
+}
+function bindStudio(){
+  fillStudioSelects(); renderTplCats(); renderTplGrid(); syncStudioUI(); syncPreview();
+
+  $("tplCats").addEventListener("click",function(e){
+    var b=e.target.closest("[data-cat]"); if(!b) return;
+    S.cat=b.dataset.cat; renderTplCats(); renderTplGrid();
+  });
+  $("tplGrid").addEventListener("click",function(e){
+    var b=e.target.closest("[data-tpl]"); if(!b) return;
+    applyTpl(+b.dataset.tpl);
+  });
+  $("fxChips").addEventListener("click",function(e){
+    var b=e.target.closest("[data-fx]"); if(!b) return;
+    S.fx[b.dataset.fx]=!S.fx[b.dataset.fx];
+    b.classList.toggle("on",S.fx[b.dataset.fx]); syncPreview();
+  });
+  [["sAnim","anim"],["sVoice","voice"],["sRate","rate"],["sMusic","music"],["sBpm","bpm"],["sSubStyle","subStyle"],["sSubAnim","subAnim"],["sLight","light"]].forEach(function(p){
+    var el=$(p[0]); if(!el) return;
+    el.addEventListener("change",function(){ S[p[1]]=el.value; syncPreview(); });
+  });
+  $("sText").addEventListener("input",function(){ S.text=$("sText").value; syncPreview(); });
+  $("pvImgUrl").addEventListener("change",function(){
+    var u=$("pvImgUrl").value.trim();
+    if(!u){ return; }
+    S.img=u; syncPreview();
+  });
+  $("pvPlay").addEventListener("click",function(){
+    var img=$("pvImg"); var c=img.className; img.className=""; void img.offsetWidth; img.className=c||S.anim;
+    var sub=$("subPv"); var sc=sub.className; sub.className=""; void sub.offsetWidth; sub.className=sc;
+    toast("预览已重播","ok");
+  });
+  $("pvReset").addEventListener("click",function(){ S.anim="an-static"; syncStudioUI(); syncPreview(); });
+  $("pvPick").addEventListener("click",function(){
+    var pick=null;
+    for(var i=0;i<works.length;i++){
+      if(works[i].images&&works[i].images.length){ pick=works[i].images[0].url; break; }
+    }
+    if(!pick){ toast("档案里还没有图片，先出图或粘贴 URL","err"); return; }
+    S.img=pick; syncStudioUI(); syncPreview(); toast("已使用档案里的图","ok");
+  });
+  $("stCopy").addEventListener("click",function(){ copyText(JSON.stringify(studioManifest(),null,2),"制作清单已复制"); });
+  $("stHandoff").addEventListener("click",studioHandoff);
+  $("stSave").addEventListener("click",studioSaveWork);
+}
+
 /* ============================ 启动 ============================ */
 async function boot(){
   works=loadLocal();
@@ -1122,6 +1602,7 @@ async function boot(){
   updateAiHint();
   renderBench();
   fillSettings();
+  try{ bindStudio(); }catch(e){ console.warn("studio init",e); }
 }
 boot();
 
