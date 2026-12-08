@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   seed:
-    if: "github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'seed')"
+    if: "github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[seed-done]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no change"
           else
-            git commit -m "seed: write index.html"
+            git commit -m "chore: 写入 index.html [seed-done]"
             git push
           fi
