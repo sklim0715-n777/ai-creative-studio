@@ -1098,6 +1098,16 @@ $("testGhBtn").addEventListener("click", async function(){
 /* ============================ 启动 ============================ */
 async function boot(){
   works=loadLocal();
+  // 公开只读：直接读仓库里的 data/works.json（Pages 同源静态文件，不需要令牌）
+  if(!works.length){
+    try{
+      var pr=await fetch("data/works.json?t="+Date.now(),{cache:"no-store"});
+      if(pr.ok){
+        var pub=await pr.json();
+        if(Array.isArray(pub)&&pub.length){ works=pub; saveLocal(); }
+      }
+    }catch(e){ /* file:// 或未部署时忽略 */ }
+  }
   if(ghReady()){
     try{
       var remote=await ghPull();
