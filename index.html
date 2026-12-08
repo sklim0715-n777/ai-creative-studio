@@ -242,10 +242,9 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
 <header class="top">
   <div class="brand"><i>✦</i> AI 创作工作台</div>
   <nav class="tabs">
-    <button data-tab="create" class="on">智能拆解</button>
+    <button data-tab="create" class="on">创作 · 全流程</button>
     <button data-tab="bench">创作档案</button>
     <button data-tab="studio">成片工坊</button>
-    <button data-tab="flow">全流程</button>
     <button data-tab="settings">设置</button>
   </nav>
   <div class="spacer"></div>
@@ -474,16 +473,18 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
 <!-- ============ 全流程 ============ -->
 <section id="view-flow" class="hidden">
   <div class="panel">
-    <div class="head"><h2>全流程</h2><span class="hint">15 步 · 可勾选进度</span>
+    <div class="head"><h2>全流程</h2><span class="hint" id="flModeHint">简易 6 步</span>
       <div class="spacer"></div>
       <div class="pillrow">
-        <button class="btn-s" id="flCopyAll">复制全流程清单</button>
+        <button class="btn-s on" id="flModeSim">简易 6 步</button>
+        <button class="btn-s" id="flModePro">专业 15 步</button>
+        <button class="btn-s" id="flCopyAll">复制清单</button>
         <button class="btn-s" id="flReset">清空勾选</button>
       </div>
     </div>
     <div class="body">
       <div class="afbox">
-        <div class="afhead"><b>自动开工</b><span class="hint">只写故事剧情，15 步自动往下跑</span></div>
+        <div class="afhead"><b>自动开工</b><span class="hint">只写故事剧情，按当前流程自动往下跑</span></div>
         <textarea id="afStory" rows="3" placeholder="例：一只叫忘忘的狗，午后在窗边等主人回家，等到夕阳落下……"></textarea>
         <div class="pillrow" style="margin-top:10px">
           <button class="btn-p" id="afRun">▶ 开始自动生成</button>
@@ -496,13 +497,13 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
           <div class="flprog"><i id="afBar"></i></div>
           <span class="hint" id="afProg">待启动</span>
         </div>
-        <div class="note" id="afHint" style="margin-top:8px">有 API Key：按顺序串一次跑完 15 步，每步结果自动带进下一步。没 Key：会复制一条总指令，你在豆包里发一次，把返回贴到下面的框里，一键分派到 15 步。</div>
+        <div class="note" id="afHint" style="margin-top:8px">有 API Key：按顺序串一次跑完全部步骤，每步结果自动带进下一步。没 Key：会复制一条总指令，你在豆包里发一次，把返回贴到下面的框里，一键分派到 15 步。</div>
         <textarea id="afPaste" rows="2" class="hidden" placeholder="把豆包返回的整段内容贴在这里，然后点「分派到各步」"></textarea>
         <div class="pillrow hidden" id="afPasteRow" style="margin-top:8px">
           <button class="btn-s" id="afPasteGo">分派到各步</button>
         </div>
       </div>
-      <div class="flchain"><b>生成</b> → 文字 → 解析 → 脚本 → 分镜 → 图片 → 动图 → 视频 → 配音 → 字幕 → 特效 → 转场 → 剪辑技巧 → 封面 → <b>结尾</b></div>
+      <div class="flchain" id="flChain"><b>故事</b> → 文案 → 分镜 → 关键帧图 → 会动的片段 → 配音字幕 → <b>成片 · 封面 · 结尾</b></div>
       <div class="flbar">
         <div class="flprog"><i id="flProgBar"></i></div>
         <span class="hint" id="flProg">0 / 15</span>
@@ -510,7 +511,7 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
       <div class="field" style="margin-bottom:16px">
         <label class="f">这条片子要做什么（写一句话，下面每一步都会把它带进去）</label>
         <input id="flIdea" placeholder="例：一只叫忘忘的狗，午后在窗边等主人回家">
-        <div class="note" style="margin-top:8px">改这一句，15 步的提示词会全部跟着变；每一步都能单独复制，顺序就是我建议的施工顺序。</div>
+        <div class="note" style="margin-top:8px">改这一句，每一步的提示词都会跟着变；每一步都能单独复制，顺序就是我建议的施工顺序。</div>
       </div>
       <div id="flSteps" class="flsteps"></div>
     </div>
@@ -812,12 +813,12 @@ document.querySelectorAll("nav.tabs button").forEach(function(b){
   b.addEventListener("click", function(){
     document.querySelectorAll("nav.tabs button").forEach(function(x){ x.classList.remove("on"); });
     b.classList.add("on");
-    ["create","bench","studio","flow","settings"].forEach(function(v){
+    ["create","bench","studio","settings"].forEach(function(v){
       $("view-"+v).classList.toggle("hidden", v!==b.dataset.tab);
     });
     if(b.dataset.tab==="bench") renderBench();
     if(b.dataset.tab==="studio"){ fillStudioSelects(); renderTplGrid(); syncStudioUI(); syncPreview(); }
-    if(b.dataset.tab==="flow") flRender();
+    if(b.dataset.tab==="create"){ try{ flRender(); akProgress(); }catch(e){} }
     if(b.dataset.tab==="settings") fillSettings();
   });
 });
@@ -1665,7 +1666,8 @@ function bindStudio(){
 
 /* ============================ 全流程 15 步 ============================ */
 var FL_KEY="acs.flow.v1";
-var FL={idea:"",done:{},open:0};
+var FL={idea:"",done:{},open:0,mode:"simple"};
+function flList(){ return FL.mode==="pro"?FLSTEPS:FLSIMPLE; }
 
 function flCtx(){
   var g=function(id,def){ var e=$(id); return e&&e.value?e.value.trim():def; };
@@ -1677,8 +1679,34 @@ function flCtx(){
     dur:g("f_duration","30 秒")
   };
 }
-function flLoad(){ try{ var o=JSON.parse(localStorage.getItem(FL_KEY)||"{}"); if(o&&typeof o==="object"){ FL.idea=o.idea||""; FL.done=o.done||{}; FL.open=o.open||0; } }catch(e){} }
+function flLoad(){ try{ var o=JSON.parse(localStorage.getItem(FL_KEY)||"{}"); if(o&&typeof o==="object"){ FL.idea=o.idea||""; FL.done=o.done||{}; FL.open=o.open||0; FL.mode=o.mode||"simple"; } }catch(e){} }
 function flSave(){ try{ localStorage.setItem(FL_KEY,JSON.stringify(FL)); }catch(e){} }
+
+var FLSIMPLE=[
+ {n:1,k:"word",name:"故事 → 文案",tag:"1 步出稿",goal:"一句剧情，直接给一版能念、能配字幕的稿子。",
+  out:function(c){return "故事剧情："+c.idea+"（"+c.style+"，"+c.ratio+"，"+c.dur+"）\n请一次性给我一版成稿：\n① 3 个标题（≤14 字）；\n② 一句前 3 秒钩子；\n③ 口播正文，一行一句、每句 ≤18 字，开场 3 秒抓住人，结尾留一句能被引用的话。"},
+  tips:["先看稿子顺不顺口，不顺就重跑这一步","标题留一个最锋利的"]},
+
+ {n:2,k:"board",name:"文案 → 分镜",tag:"镜头表",goal:"一行文案配一个镜头，标清景别和时长。",
+  out:function(c){return "把上面这版文案拆成镜头表：镜号 / 景别 / 运镜 / 时长秒 / 画面描述 / 对应字幕。\n每镜 2–3 秒，总长 "+c.dur+"，前 3 镜必须是钩子画面，场景不超过 3 个。"},
+  tips:["场景少=省钱，实拍最好一个地点","每镜只讲一件事"]},
+
+ {n:3,k:"img",name:"分镜 → 关键帧图",tag:"出图",goal:"每个镜头给一条能直接出图的提示词。",
+  out:function(c){return "给镜头表里每个镜头写一条出图提示词（"+c.style+"，"+c.ratio+"）：主体与动作 + 环境时间 + 光线方向与色温 + 焦段 + 质感。\n负面词统一：多余手指、文字水印、畸变、塑料感。一条一行。\n剧情："+c.idea},
+  tips:["所有图统一光向和色温，不然拼起来不同一","人物外貌描述整段复制，保证同一张脸"]},
+
+ {n:4,k:"anim",name:"图 → 会动的片段",tag:"图生视频",goal:"静图配一个运镜，就够动了。",
+  out:function(c){return "给每张关键帧配图生视频运镜（图一→图二），只选一个主动作：\n起幅景别 → 位移（速度+方向）→ 旋转环绕 → 变速 → 落幅。\n例：中景缓推近，0.8 倍速向主体移动，轻微左环绕 5°，末段减速，落幅特写。"},
+  tips:["推和摇别叠在一起，会糊","片段 3–5 秒就够，长的留给剪辑接"]},
+
+ {n:5,k:"voice",name:"片段 → 配音 + 字幕",tag:"声音字幕",goal:"定音色语速，字幕一屏一句。",
+  out:function(c){return "给文案配旁白和字幕：\n① 音色（女声温柔/女声明亮/男声沉稳/少年元气/儿童女声）、语速（0.85x/1.0x/1.15x）、情绪一个词；\n② 逐句标停顿与重音；\n③ 字幕切屏：每屏 1 句、每行 ≤12 字，列出要强调的 3 个花字词。\n总长控制 "+c.dur+"。"},
+  tips:["删句比加速好听","花字只强调数字和反差词"]},
+
+ {n:6,k:"edit",name:"片段 → 成片 + 封面 + 结尾",tag:"收口",goal:"按节奏剪完，配一个封面和一个结尾。",
+  out:function(c){return "按短视频节奏把片段剪成 "+c.dur+" 成片：\n① 0–3 秒钩子；② 每 2–3 秒一个新信息点；③ 硬切为主，换场用声音先行；④ 高潮前 0.8x 拖一下，重点句 1.2x；⑤ 最关键一句后静 0.5 秒；⑥ 最后 1 秒留钩子。\n再给：3:4 封面 3 个方案（标题 ≤8 字）+ 结尾方式（Loop / 反打 / 具体 CTA / 3 秒片尾卡）。"},
+  tips:["前 3 秒决定 80% 完播","封面单独做，别从视频里截"]}
+];
 
 var FLSTEPS=[
  {n:1,k:"gen",name:"生成 · 选题与钩子",tag:"策划",goal:"先把「拍什么」定死：一个主题，三个标题，一个前 3 秒钩子。",
@@ -1746,7 +1774,7 @@ function flRender(){
   var box=$("flSteps"); if(!box) return;
   var c=flCtx();
   box.innerHTML="";
-  FLSTEPS.forEach(function(s){
+  flList().forEach(function(s){
     var d=document.createElement("div");
     var stt=AUTO.run===s.k?" run":(AUTO.err[s.k]?" err":(AUTO.out[s.k]?"":""));
     d.className="flstep"+(FL.done[s.k]?" done":"")+(FL.open===s.k?" open":"")+stt;
@@ -1772,18 +1800,19 @@ function flRender(){
   flProgress();
 }
 function flProgress(){
-  var total=FLSTEPS.length, n=0;
-  FLSTEPS.forEach(function(s){ if(FL.done[s.k]) n++; });
+  var L=flList(), total=L.length, n=0;
+  L.forEach(function(s){ if(FL.done[s.k]) n++; });
   if($("flProg")) $("flProg").textContent=n+" / "+total;
   if($("flProgBar")) $("flProgBar").style.width=(n/total*100)+"%";
 }
-function flStepKey(k){ for(var i=0;i<FLSTEPS.length;i++){ if(FLSTEPS[i].k===k) return FLSTEPS[i]; } return null; }
+function flStepKey(k){ var L=flList(); for(var i=0;i<L.length;i++){ if(L[i].k===k) return L[i]; } return null; }
 function flAllText(){
   var c=flCtx();
-  var out=["【全流程清单】"+(c.title||"未命名")+" ｜ "+c.style+" ｜ "+c.ratio+" ｜ "+c.dur,"主题："+c.idea,""];
-  FLSTEPS.forEach(function(s){
+  var out=["【"+(FL.mode==="pro"?"专业 15 步":"简易 6 步")+" 清单】"+(c.title||"未命名")+" ｜ "+c.style+" ｜ "+c.ratio+" ｜ "+c.dur,"故事："+c.idea,""];
+  flList().forEach(function(s){
     out.push(s.n+". "+s.name);
-    out.push(s.out(c));
+    if(AUTO.out[s.k]) out.push("【已生成】\n"+AUTO.out[s.k]);
+    else out.push(s.out(c));
     if(s.tips.length) out.push("要点："+s.tips.join("；"));
     out.push("");
   });
@@ -1812,8 +1841,20 @@ function bindFlow(){
       window.open("https://www.doubao.com/chat/","_blank");
       return; }
   });
-  if($("flCopyAll")) $("flCopyAll").addEventListener("click",function(){ copyText(flAllText(),"全流程清单已复制"); });
+  if($("flCopyAll")) $("flCopyAll").addEventListener("click",function(){ copyText(flAllText(),"清单已复制"); });
+  if($("flModeSim")) $("flModeSim").addEventListener("click",function(){ flSetMode("simple"); });
+  if($("flModePro")) $("flModePro").addEventListener("click",function(){ flSetMode("pro"); });
   if($("flReset")) $("flReset").addEventListener("click",function(){ FL.done={}; FL.open=null; flSave(); flRender(); toast("已清空勾选","ok"); });
+  flRender();
+}
+function flSetMode(m){
+  FL.mode=m; flSave();
+  if($("flModeSim")) $("flModeSim").classList.toggle("on",m!=="pro");
+  if($("flModePro")) $("flModePro").classList.toggle("on",m==="pro");
+  if($("flModeHint")) $("flModeHint").textContent=m==="pro"?"专业 15 步":"简易 6 步";
+  var cc=$("flChain"); if(cc) cc.innerHTML=m==="pro"
+    ? "<b>生成</b> → 文字 → 解析 → 脚本 → 分镜 → 图片 → 动图 → 视频 → 配音 → 字幕 → 特效 → 转场 → 剪辑技巧 → 封面 → <b>结尾</b>"
+    : "<b>故事</b> → 文案 → 分镜 → 关键帧图 → 会动的片段 → 配音字幕 → <b>成片 · 封面 · 结尾</b>";
   flRender();
 }
 
@@ -1823,9 +1864,9 @@ var AUTO={story:"",out:{},err:{},run:"",stop:false,idx:0};
 
 function akLoad(){ try{ var o=JSON.parse(localStorage.getItem(AK_KEY)||"{}"); if(o&&typeof o==="object"){ AUTO.story=o.story||""; AUTO.out=o.out||{}; AUTO.idx=o.idx||0; } }catch(e){} }
 function akSave(){ try{ localStorage.setItem(AK_KEY,JSON.stringify({story:AUTO.story,out:AUTO.out,idx:AUTO.idx})); }catch(e){} }
-function akDoneCount(){ var n=0; FLSTEPS.forEach(function(s){ if(AUTO.out[s.k]) n++; }); return n; }
+function akDoneCount(){ var n=0; flList().forEach(function(s){ if(AUTO.out[s.k]) n++; }); return n; }
 function akProgress(){
-  var n=akDoneCount(), t=FLSTEPS.length;
+  var n=akDoneCount(), t=flList().length;
   if($("afBar")) $("afBar").style.width=(n/t*100)+"%";
   if($("afProg")) $("afProg").textContent=AUTO.run?("第 "+AUTO.run+" 步生成中…"):(n+"/"+t+" 步完成");
 }
@@ -1834,7 +1875,7 @@ function akPrior(idx){
   var keep=["gen","word","parse","script","board","img","anim","voice","sub","vfx","trans","edit","cover","end"];
   var buf=[];
   for(var i=0;i<idx;i++){
-    var s=FLSTEPS[i]; if(!s) break;
+    var s=flList()[i]; if(!s) break;
     var v=AUTO.out[s.k]; if(!v) continue;
     buf.push("【"+s.name+"】\n"+v.slice(0,700));
   }
@@ -1862,9 +1903,10 @@ async function akRunFrom(start){
   AUTO.stop=false;
   $("afPause")&&$("afPause").classList.remove("hidden");
   $("afResume")&&$("afResume").classList.add("hidden");
-  for(var i=start;i<FLSTEPS.length;i++){
+  var L=flList();
+  for(var i=start;i<L.length;i++){
     if(AUTO.stop){ AUTO.idx=i; akSave(); akProgress(); toast("已暂停，可点「继续」接着跑","warn"); return; }
-    var s=FLSTEPS[i];
+    var s=L[i];
     AUTO.run=s.k; delete AUTO.err[s.k]; FL.open=s.k; flRender(); akProgress();
     var ctx={idea:AUTO.story,title:($("f_title")&&$("f_title").value)||AUTO.story.slice(0,12),style:($("f_style")&&$("f_style").value)||"真人短剧",ratio:($("f_ratio")&&$("f_ratio").value)||"9:16 竖屏",dur:($("f_duration")&&$("f_duration").value)||"30 秒"};
     var sys="你是资深短视频导演兼剪辑指导。只输出中文纯文本结果，结构化、可执行，不要寒暄、不要解释你在做什么、不要重复问题。";
@@ -1881,7 +1923,7 @@ async function akRunFrom(start){
   }
   AUTO.run=""; AUTO.stop=false; akSave(); flRender(); akProgress();
   $("afPause")&&$("afPause").classList.add("hidden");
-  toast("15 步跑完了，可以「存成作品」入库","ok");
+  toast("全部跑完了，可以「存成作品」入库","ok");
   if($("afMakeWork")) $("afMakeWork").classList.add("pulse");
 }
 function akNoKey(){
@@ -1889,14 +1931,14 @@ function akNoKey(){
   copyText(txt,"一次性总指令已复制，去豆包发一次");
   if($("afPaste")) $("afPaste").classList.remove("hidden");
   if($("afPasteRow")) $("afPasteRow").classList.remove("hidden");
-  if($("afHint")) $("afHint").textContent="没配置 API Key：已复制一条「一次性总指令」，粘到豆包发一次，把它返回的整段内容贴到下面的框里点「分派到各步」，15 步会一次填满。";
+  if($("afHint")) $("afHint").textContent="没配置 API Key：已复制一条「一次性总指令」，粘到豆包发一次，把它返回的整段内容贴到下面的框里点「分派到各步」，所有步骤会一次填满。";
   window.open("https://www.doubao.com/chat/","_blank","noopener");
 }
 function akBundleText(){
   var c=flCtx();
-  var out=["请按下面 15 个步骤，一次性输出完整方案。要求：每一步用「【序号】」开头（例如 【1】），步骤之间空一行；不要寒暄，不要解释，只给结果，内容具体到能直接执行。","",
+  var out=["请按下面 "+flList().length+" 个步骤，一次性输出完整方案。要求：每一步用「【序号】」开头（例如 【1】），步骤之间空一行；不要寒暄，不要解释，只给结果，内容具体到能直接执行。","",
   "故事剧情："+ (AUTO.story||c.idea) +" ｜ 风格："+c.style+" ｜ 画幅："+c.ratio+" ｜ 时长："+c.dur,""];
-  FLSTEPS.forEach(function(s){
+  flList().forEach(function(s){
     out.push("【"+s.n+"】"+s.name);
     out.push(s.out({idea:AUTO.story||c.idea,title:c.title,style:c.style,ratio:c.ratio,dur:c.dur}));
     out.push("");
@@ -1910,11 +1952,11 @@ function akParsePaste(raw){
   for(var i=1;i<parts.length;i+=2){
     var idx=parseInt(parts[i],10)-1;
     var body=(parts[i+1]||"").trim();
-    var s=FLSTEPS[idx];
+    var s=flList()[idx];
     if(s&&body){ AUTO.out[s.k]=body; FL.done[s.k]=true; n++; }
   }
   if(!n) return 0;
-  AUTO.idx=FLSTEPS.length; akSave(); flRender(); akProgress();
+  AUTO.idx=flList().length; akSave(); flRender(); akProgress();
   return n;
 }
 function akToWork(){
@@ -1991,6 +2033,16 @@ async function boot(){
     }catch(e){ /* 静默失败，保持本地可用 */ }
   }
   updateAiHint();
+  // 合并：把「全流程」面板搬进「创作」页，两件事在同一屏
+  try{
+    var fp=document.querySelector("#view-flow .panel");
+    if(fp&&$("view-create")){
+      var row=document.createElement("div"); row.className="grid"; row.style.marginTop="14px";
+      row.appendChild(fp);
+      $("view-create").appendChild(row);
+      var old=$("view-flow"); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    }
+  }catch(e){ console.warn("merge flow",e); }
   renderBench();
   fillSettings();
   try{ bindStudio(); }catch(e){ console.warn("studio init",e); }
@@ -2003,3 +2055,4 @@ boot();
 </script>
 </body>
 </html>
+
