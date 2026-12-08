@@ -1,0 +1,37 @@
+name: 豆包出图请求
+description: 填一条提示词，GitHub Actions 调用豆包 Seedream 出图，把图片链接评论回来
+title: "[生图] "
+labels:
+  - gen-image
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交后会自动创建带 `gen-image` 标签的 issue，工作流跑完把图片地址评论在下面并自动关闭。
+        前置条件：仓库已配置 Secret `ARK_API_KEY`（火山方舟密钥）。
+  - type: textarea
+    id: prompt
+    attributes:
+      label: 提示词
+      description: 主体 + 场景 + 风格 + 光线，越具体越好
+      placeholder: 一只戴红色项圈的立耳短毛中华田园犬，头部棕黄、脸部白色带纵纹，坐在木地板上，暖侧光，浅景深
+    validations:
+      required: true
+  - type: dropdown
+    id: ratio
+    attributes:
+      label: 画幅
+      options:
+        - 9:16
+        - 16:9
+        - 1:1
+    validations:
+      required: true
+  - type: input
+    id: work
+    attributes:
+      label: 归档到哪个作品（可选）
+      description: 填创作档案里的作品 id，出图会挂到该作品的 images[]
+      placeholder: 留空则不归档
+    validations:
+      required: false

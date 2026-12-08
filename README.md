@@ -5,6 +5,8 @@
 
 这套东西来自一份 WorkBuddy 平台的档案（`README.md` + `AI创作工作台档案.zip`），本仓库是它的迁移重构版。
 
+**在线使用**：https://sklim0715-n777.github.io/ai-creative-studio/ （GitHub Pages，推 main 自动部署）
+
 ---
 
 ## 一、这个仓库做了什么
@@ -28,6 +30,7 @@ scripts/gen-image.mjs       Actions 里的出图脚本（Node 20）
 assets/gen/                 出图产物（由 Actions 提交）
 .github/workflows/pages.yml 推 main 自动部署 Pages
 .github/workflows/gen-image.yml  批量出图（issue 触发 / 手动触发）
+.github/ISSUE_TEMPLATE/gen-image.yml  出图请求表单（自动打 gen-image 标签）
 ```
 
 ## 三、出图的三条通道
@@ -35,15 +38,16 @@ assets/gen/                 出图产物（由 Actions 提交）
 1. **直连 Seedream（默认）**：设置里填火山方舟 API Key，点「出图」直接返回图片并挂到作品上，状态自动从「构思中」推到「制作中」。
    模型默认 `doubao-seedream-3-0-t2i-250415`，画幅按作品的 9:16 / 16:9 / 1:1 自动换算成 `720x1280` / `1280x720` / `1024x1024`。
 2. **对话回填（无 Key）**：自动复制提示词并打开豆包生图页，生成后点「导入图片」，粘贴图片 URL 或选本地文件，压缩到 1280px 后存进档案。
-3. **Actions 批量（适合排队跑量）**：在仓库建一个带 `gen-image` 标签的 issue，标题写 `[9:16] 你的提示词`，正文可写 `work: <作品id>` 指定归档目标。
+3. **Actions 批量（适合排队跑量）**：在仓库 New issue 里选「豆包出图请求」表单填提示词和画幅，或手动建一个带 `gen-image` 标签的 issue，
+   标题写 `[9:16] 你的提示词`，正文 `work: <作品id>` 指定归档目标。
    Action 调 Seedream 出图、提交到 `assets/gen/`、把可访问地址评论回 issue 并自动关闭。需要仓库 Secret `ARK_API_KEY`。
 
 ## 四、快速开始
 
 **本地打开**：双击 `index.html` 就能用，数据存浏览器 localStorage，不需要任何配置。
 
-**上线 Pages**：Settings → Pages → Source 选 *GitHub Actions*（`pages.yml` 也会尝试自动开启），推 main 后自动发布，
-地址形如 `https://<owner>.github.io/ai-creative-studio/`。
+**上线 Pages**：已启用，Settings → Pages 的 Source 为 *GitHub Actions*，推 main 或手动跑 `Deploy Pages` 即可发布。
+站点地址：`https://sklim0715-n777.github.io/ai-creative-studio/`。
 
 **配置（页面内「设置」标签）**
 

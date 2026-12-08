@@ -48,12 +48,29 @@ function parseInput() {
   let workId = '';
   const bodyLines = body.split(/\r?\n/);
   const promptLines = [];
-  for (const line of bodyLines) {
-    const m = line.match(/^\s*(?:work|作品|work_id)\s*[:：]\s*(\S+)/i);
+  // Issue 表单会把正文渲染成 "### 小标题 + 值" 的形式，这里按字段顺序逐个取值
+  let field = '';
+  for (const raw of bodyLines) {
+    const line = raw.trim();
+    const h = line.match(/^###\s*(.+)$/);
+    if (h) { field = h[1].trim(); continue; }
+    if (!line || line === '_No response_') continue;
+
+    const m = line.match(/^(?:work|作品|work_id|归档作品)\s*[:：]\s*(\S+)/i);
     if (m) { workId = m[1]; continue; }
-    if (/^\s*(?:ratio|画幅)\s*[:：]\s*(\d+:\d+)/i.test(line)) {
+    if (/^(?:ratio|画幅)\s*[:：]/i.test(line)) {
       const r = line.match(/(\d+:\d+)/);
       if (r) ratio = r[1];
+      continue;
+    }
+
+    if (/画幅|ratio/i.test(field)) {
+      const r = line.match(/(\d+:\d+)/);
+      if (r) ratio = r[1];
+      continue;
+    }
+    if (/归档|作品|work/i.test(field)) {
+      workId = line.replace(/^[`*"']+|[`*"']+$/g, '').trim();
       continue;
     }
     promptLines.push(line);
