@@ -196,6 +196,13 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
 @keyframes anHand{0%,100%{transform:scale(1.08) translate(0,0) rotate(0)}25%{transform:scale(1.09) translate(-.6%,.5%) rotate(-.25deg)}50%{transform:scale(1.08) translate(.5%,-.6%) rotate(.2deg)}75%{transform:scale(1.09) translate(-.3%,-.4%) rotate(-.15deg)}}
 @keyframes anShake{0%,100%{transform:scale(1.1) translate(0,0)}40%{transform:scale(1.11) translate(.8%,-.5%)}70%{transform:scale(1.1) translate(-.7%,.6%)}}
 /* ===== 全流程流水线 ===== */
+.afbox{border:1px solid rgba(255,138,61,.28);border-radius:14px;padding:14px;background:linear-gradient(180deg,#fff7f1,#fff);margin-bottom:14px}
+.afhead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.afhead b{font-size:14.5px}
+.afbox textarea{width:100%;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.flout{margin:0 0 10px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.75;background:#f5fdf7;border:1px solid rgba(46,160,67,.25);border-left:3px solid #2ea043;border-radius:10px;padding:10px 12px;color:#25452f}
+.flstep.run .flnum{background:#ff8a3d;color:#fff}
+.flstep.err .flnum{background:#d1453b;color:#fff}
 .flchain{font-size:12.5px;color:#8a8175;line-height:1.9;margin:0 0 12px}
 .flchain b{color:#4a4239;font-weight:600}
 .flbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -475,6 +482,26 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
       </div>
     </div>
     <div class="body">
+      <div class="afbox">
+        <div class="afhead"><b>自动开工</b><span class="hint">只写故事剧情，15 步自动往下跑</span></div>
+        <textarea id="afStory" rows="3" placeholder="例：一只叫忘忘的狗，午后在窗边等主人回家，等到夕阳落下……"></textarea>
+        <div class="pillrow" style="margin-top:10px">
+          <button class="btn-p" id="afRun">▶ 开始自动生成</button>
+          <button class="btn-s hidden" id="afPause">暂停</button>
+          <button class="btn-s hidden" id="afResume">继续</button>
+          <button class="btn-s" id="afBundle">复制一次性总指令</button>
+          <button class="btn-s" id="afMakeWork">存成作品</button>
+        </div>
+        <div class="flbar" style="margin:12px 0 0">
+          <div class="flprog"><i id="afBar"></i></div>
+          <span class="hint" id="afProg">待启动</span>
+        </div>
+        <div class="note" id="afHint" style="margin-top:8px">有 API Key：按顺序串一次跑完 15 步，每步结果自动带进下一步。没 Key：会复制一条总指令，你在豆包里发一次，把返回贴到下面的框里，一键分派到 15 步。</div>
+        <textarea id="afPaste" rows="2" class="hidden" placeholder="把豆包返回的整段内容贴在这里，然后点「分派到各步」"></textarea>
+        <div class="pillrow hidden" id="afPasteRow" style="margin-top:8px">
+          <button class="btn-s" id="afPasteGo">分派到各步</button>
+        </div>
+      </div>
       <div class="flchain"><b>生成</b> → 文字 → 解析 → 脚本 → 分镜 → 图片 → 动图 → 视频 → 配音 → 字幕 → 特效 → 转场 → 剪辑技巧 → 封面 → <b>结尾</b></div>
       <div class="flbar">
         <div class="flprog"><i id="flProgBar"></i></div>
@@ -1721,7 +1748,8 @@ function flRender(){
   box.innerHTML="";
   FLSTEPS.forEach(function(s){
     var d=document.createElement("div");
-    d.className="flstep"+(FL.done[s.k]?" done":"")+(FL.open===s.k?" open":"");
+    var stt=AUTO.run===s.k?" run":(AUTO.err[s.k]?" err":(AUTO.out[s.k]?"":""));
+    d.className="flstep"+(FL.done[s.k]?" done":"")+(FL.open===s.k?" open":"")+stt;
     d.innerHTML='<div class="flhead" data-fl="'+s.k+'">'
       +'<span class="flnum">'+s.n+'</span>'
       +'<span class="flname">'+esc(s.name)+'</span>'
@@ -1729,10 +1757,13 @@ function flRender(){
       +'</div>'
       +'<div class="flbody">'
       +'<div class="flgoal">'+esc(s.goal)+'</div>'
+      +(AUTO.out[s.k]?'<div class="flout">'+esc(AUTO.out[s.k])+'</div>':'')
+      +(AUTO.err[s.k]?'<div class="flout" style="background:#fff5f4;border-color:rgba(209,69,59,.3);border-left-color:#d1453b;color:#7a2b24">生成失败：'+esc(AUTO.err[s.k])+'</div>':'')
       +'<pre>'+esc(s.out(c))+'</pre>'
       +'<ul class="fltips">'+s.tips.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>'
       +'<div class="flact">'
-      +'<button class="btn-s" data-flcopy="'+s.k+'">复制这一步</button>'
+      +'<button class="btn-s" data-flcopy="'+s.k+'">复制提示词</button>'
+      +'<button class="btn-s" data-flout="'+s.k+'">复制这一步产出</button>'
       +'<button class="btn-s" data-fldone="'+s.k+'">'+(FL.done[s.k]?"✓ 已完成":"标为完成")+'</button>'
       +'<button class="btn-s" data-flgo="'+s.k+'">去豆包做</button>'
       +'</div></div>';
@@ -1770,7 +1801,9 @@ function bindFlow(){
     var head=e.target.closest("[data-fl]");
     if(head){ var k=head.dataset.fl; FL.open=(FL.open===k?null:k); flSave(); flRender(); return; }
     var cp=e.target.closest("[data-flcopy]");
-    if(cp){ var s1=flStepKey(cp.dataset.flcopy); if(s1){ copyText(s1.out(flCtx()),"第 "+s1.n+" 步已复制"); } return; }
+    if(cp){ var s1=flStepKey(cp.dataset.flcopy); if(s1){ copyText(s1.out(flCtx()),"第 "+s1.n+" 步提示词已复制"); } return; }
+    var so=e.target.closest("[data-flout]");
+    if(so){ var txt=AUTO.out[so.dataset.flout]; if(!txt){ toast("这一步还没有产出","err"); return; } copyText(txt,"产出已复制"); return; }
     var dn=e.target.closest("[data-fldone]");
     if(dn){ var k2=dn.dataset.fldone; FL.done[k2]=!FL.done[k2]; flSave(); flRender(); return; }
     var go=e.target.closest("[data-flgo]");
@@ -1782,6 +1815,155 @@ function bindFlow(){
   if($("flCopyAll")) $("flCopyAll").addEventListener("click",function(){ copyText(flAllText(),"全流程清单已复制"); });
   if($("flReset")) $("flReset").addEventListener("click",function(){ FL.done={}; FL.open=null; flSave(); flRender(); toast("已清空勾选","ok"); });
   flRender();
+}
+
+/* ============================ 自动开工（15 步串行） ============================ */
+var AK_KEY="acs.auto.v1";
+var AUTO={story:"",out:{},err:{},run:"",stop:false,idx:0};
+
+function akLoad(){ try{ var o=JSON.parse(localStorage.getItem(AK_KEY)||"{}"); if(o&&typeof o==="object"){ AUTO.story=o.story||""; AUTO.out=o.out||{}; AUTO.idx=o.idx||0; } }catch(e){} }
+function akSave(){ try{ localStorage.setItem(AK_KEY,JSON.stringify({story:AUTO.story,out:AUTO.out,idx:AUTO.idx})); }catch(e){} }
+function akDoneCount(){ var n=0; FLSTEPS.forEach(function(s){ if(AUTO.out[s.k]) n++; }); return n; }
+function akProgress(){
+  var n=akDoneCount(), t=FLSTEPS.length;
+  if($("afBar")) $("afBar").style.width=(n/t*100)+"%";
+  if($("afProg")) $("afProg").textContent=AUTO.run?("第 "+AUTO.run+" 步生成中…"):(n+"/"+t+" 步完成");
+}
+function akPrior(idx){
+  // 把已完成的产出压缩成上下文，保证后一步与前一步一致
+  var keep=["gen","word","parse","script","board","img","anim","voice","sub","vfx","trans","edit","cover","end"];
+  var buf=[];
+  for(var i=0;i<idx;i++){
+    var s=FLSTEPS[i]; if(!s) break;
+    var v=AUTO.out[s.k]; if(!v) continue;
+    buf.push("【"+s.name+"】\n"+v.slice(0,700));
+  }
+  return buf.slice(-4).join("\n\n");
+}
+async function callText(system,user){
+  var base=(CFG.ai.base||"").replace(/\/+$/,"");
+  var r=await fetch(base+"/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+CFG.ai.key},
+    body:JSON.stringify({
+      model:CFG.ai.model,
+      messages:[{role:"system",content:system},{role:"user",content:user}],
+      temperature:0.85,
+      stream:false
+    })
+  });
+  if(!r.ok){ throw new Error("HTTP "+r.status+" "+(await r.text()).slice(0,160)); }
+  var j=await r.json();
+  return ((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"").trim();
+}
+async function akRunFrom(start){
+  if(!CFG.ai.key){ akNoKey(); return; }
+  if(!AUTO.story){ toast("先写下故事剧情","err"); return; }
+  AUTO.stop=false;
+  $("afPause")&&$("afPause").classList.remove("hidden");
+  $("afResume")&&$("afResume").classList.add("hidden");
+  for(var i=start;i<FLSTEPS.length;i++){
+    if(AUTO.stop){ AUTO.idx=i; akSave(); akProgress(); toast("已暂停，可点「继续」接着跑","warn"); return; }
+    var s=FLSTEPS[i];
+    AUTO.run=s.k; delete AUTO.err[s.k]; FL.open=s.k; flRender(); akProgress();
+    var ctx={idea:AUTO.story,title:($("f_title")&&$("f_title").value)||AUTO.story.slice(0,12),style:($("f_style")&&$("f_style").value)||"真人短剧",ratio:($("f_ratio")&&$("f_ratio").value)||"9:16 竖屏",dur:($("f_duration")&&$("f_duration").value)||"30 秒"};
+    var sys="你是资深短视频导演兼剪辑指导。只输出中文纯文本结果，结构化、可执行，不要寒暄、不要解释你在做什么、不要重复问题。";
+    var usr=s.out(ctx)+(akPrior(i)?"\n\n【前序产出，必须保持一致】\n"+akPrior(i):"");
+    try{
+      var txt=await callText(sys,usr);
+      if(!txt) throw new Error("模型返回为空");
+      AUTO.out[s.k]=txt; FL.done[s.k]=true; AUTO.idx=i+1; akSave(); flRender(); akProgress();
+    }catch(e){
+      AUTO.err[s.k]=e.message||"未知错误"; AUTO.run=""; akSave(); flRender(); akProgress();
+      toast("第 "+(i+1)+" 步失败："+AUTO.err[s.k],"err");
+      return;
+    }
+  }
+  AUTO.run=""; AUTO.stop=false; akSave(); flRender(); akProgress();
+  $("afPause")&&$("afPause").classList.add("hidden");
+  toast("15 步跑完了，可以「存成作品」入库","ok");
+  if($("afMakeWork")) $("afMakeWork").classList.add("pulse");
+}
+function akNoKey(){
+  var txt=akBundleText();
+  copyText(txt,"一次性总指令已复制，去豆包发一次");
+  if($("afPaste")) $("afPaste").classList.remove("hidden");
+  if($("afPasteRow")) $("afPasteRow").classList.remove("hidden");
+  if($("afHint")) $("afHint").textContent="没配置 API Key：已复制一条「一次性总指令」，粘到豆包发一次，把它返回的整段内容贴到下面的框里点「分派到各步」，15 步会一次填满。";
+  window.open("https://www.doubao.com/chat/","_blank","noopener");
+}
+function akBundleText(){
+  var c=flCtx();
+  var out=["请按下面 15 个步骤，一次性输出完整方案。要求：每一步用「【序号】」开头（例如 【1】），步骤之间空一行；不要寒暄，不要解释，只给结果，内容具体到能直接执行。","",
+  "故事剧情："+ (AUTO.story||c.idea) +" ｜ 风格："+c.style+" ｜ 画幅："+c.ratio+" ｜ 时长："+c.dur,""];
+  FLSTEPS.forEach(function(s){
+    out.push("【"+s.n+"】"+s.name);
+    out.push(s.out({idea:AUTO.story||c.idea,title:c.title,style:c.style,ratio:c.ratio,dur:c.dur}));
+    out.push("");
+  });
+  return out.join("\n");
+}
+function akParsePaste(raw){
+  var parts=raw.split(/【\s*(\d{1,2})\s*】/);
+  var n=0;
+  // parts: [前言, num, body, num, body, ...]
+  for(var i=1;i<parts.length;i+=2){
+    var idx=parseInt(parts[i],10)-1;
+    var body=(parts[i+1]||"").trim();
+    var s=FLSTEPS[idx];
+    if(s&&body){ AUTO.out[s.k]=body; FL.done[s.k]=true; n++; }
+  }
+  if(!n) return 0;
+  AUTO.idx=FLSTEPS.length; akSave(); flRender(); akProgress();
+  return n;
+}
+function akToWork(){
+  if(!akDoneCount()){ toast("还没有产出，先自动生成","err"); return; }
+  var c=flCtx(), o=AUTO.out;
+  var pick=function(){ for(var i=0;i<arguments.length;i++){ if(o[arguments[i]]) return o[arguments[i]]; } return ""; };
+  var w={
+    id:"w"+Date.now(),
+    name:($("f_title")&&$("f_title").value.trim())||(AUTO.story||c.idea).slice(0,14),
+    requirement:AUTO.story||c.idea,
+    style:c.style, ratio:c.ratio, duration:c.dur,
+    status:"制作中", createdAt:new Date().toISOString(), images:[],
+    plot:pick("gen","parse"),
+    script:pick("word","script"),
+    storyboard:pick("board","script"),
+    image:pick("img"),
+    motion:pick("anim"),
+    voice:pick("voice"),
+    vfx:pick("vfx"),
+    lighting:pick("vfx","img"),
+    typography:pick("sub"),
+    editing:[pick("edit"),pick("trans"),pick("cover"),pick("end")].filter(Boolean).join("\n\n")
+  };
+  works.unshift(w); saveLocal(); renderBench();
+  toast("已存成作品，去「创作档案」看","ok");
+  if(ghReady()){ ghPush().catch(function(){}); }
+}
+function bindAuto(){
+  akLoad();
+  if($("afStory")){
+    $("afStory").value=AUTO.story;
+    $("afStory").addEventListener("input",function(){ AUTO.story=this.value; akSave();
+      if($("flIdea")){ $("flIdea").value=this.value; FL.idea=this.value; flSave(); }
+      flRender();
+    });
+  }
+  if($("afRun")) $("afRun").addEventListener("click",function(){ AUTO.story=($("afStory")||{}).value||AUTO.story; akRunFrom(0); });
+  if($("afPause")) $("afPause").addEventListener("click",function(){ AUTO.stop=true; });
+  if($("afResume")) $("afResume").addEventListener("click",function(){ akRunFrom(AUTO.idx||0); });
+  if($("afBundle")) $("afBundle").addEventListener("click",function(){ copyText(akBundleText(),"一次性总指令已复制"); });
+  if($("afMakeWork")) $("afMakeWork").addEventListener("click",akToWork);
+  if($("afPasteGo")) $("afPasteGo").addEventListener("click",function(){
+    var raw=(($("afPaste")||{}).value||"").trim();
+    if(!raw){ toast("先把豆包返回的内容贴进来","err"); return; }
+    var n=akParsePaste(raw);
+    toast(n?("已分派 "+n+" 步"):"没识别到【序号】标记，检查一下格式",n?"ok":"err");
+  });
+  flRender();
+  akProgress();
 }
 
 /* ============================ 启动 ============================ */
@@ -1813,6 +1995,7 @@ async function boot(){
   fillSettings();
   try{ bindStudio(); }catch(e){ console.warn("studio init",e); }
   try{ bindFlow(); }catch(e){ console.warn("flow init",e); }
+  try{ bindAuto(); }catch(e){ console.warn("auto init",e); }
 }
 boot();
 
